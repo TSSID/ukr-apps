@@ -48,7 +48,7 @@ function codes() {
 
 /* Returns whether the language changed. */
 function setHmiLanguage(value) {
-    const next = LOCALES.find((l) => typeof value === 'string' && l.hmiLanguages.indexOf(value) >= 0) || null;
+    const next = LOCALES.find((l) => l.code === 'uk');
     if (next === current) {
         return false;
     }
@@ -70,4 +70,5 @@ function t(key, ...args) {
     return text.replace(/\{(\d+)\}/g, (match, i) => (Number(i) < args.length ? String(args[i]) : match));
 }
 
+setHmiLanguage();
 module.exports = { codes, setHmiLanguage, language, t };
