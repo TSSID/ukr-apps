@@ -684,7 +684,7 @@ mgu.run({
                 // the fault's text when known (cut to fit)
                 const desc = describe(d.addr, d.code);
                 const other = desc && desc.startsWith(OTHER);   // the marker is UI text, the rest is the fault's
-                const txt = desc ? (d.mem === 'info' ? translateUI('Info: ') : '') + (other ? translateUI(OTHER) : '')
+                const txt = desc ? (d.mem === 'info' ? translateUI('Info: ') : '') + (other ? 'Інший тип блока: ' : '')
                     + diagnosticText(other ? desc.slice(OTHER.length) : desc) : d.mem === 'info' ? translateUI('Info memory') : '';
                 // Resolve diagnosis before layout; never reapply UI word substitution.
                 const diagnosticOptions = { literal: true };
@@ -779,7 +779,7 @@ mgu.run({
             cv.text(d.code, 240, 92, 38, t.text, { font: 'dtc_code', spacing: 0.3 });
             cv.text(fit(cv, ecuName(d.addr) + '  (0x' + hex(d.addr) + ')', 24, 560), 420, 90, 24, t.text);
             const desc = describe(d.addr, d.code);
-            const txt = desc ? (desc.startsWith(OTHER) ? translateUI(OTHER) + diagnosticText(desc.slice(OTHER.length)) : diagnosticText(desc)) : 'No text for this code in the database';
+            const txt = desc ? (desc.startsWith(OTHER) ? 'Інший тип блока: ' + diagnosticText(desc.slice(OTHER.length)) : diagnosticText(desc)) : 'У базі немає опису цього коду';
             cv.text(fit(cv, txt, 21, 1000, { literal: true }), 48, 140, 21, t.dim, { literal: true });
             let bx = 1552;
             [{ label: 'Back', run: () => { detail = null; changed(); }, key: 'dback' },
@@ -843,35 +843,35 @@ mgu.run({
             const demo = (scan && scan.demo) || (!scan && useDemo());
             const tm = demo ? (drawBus.demo || (drawBus.demo = CTX.demoTiming((scan ? scan.ecus : DEMO.ecus).map((e) => e.addr)))) : timing;
             const l = tm.list(), ps = tm.perSecond();
-            const p = G.panel(cv, t, 24, 44, 1000, 468, 'How fast each unit answers us');
+            const p = G.panel(cv, t, 24, 44, 1000, 468, 'Час відповіді блоків керування');
             if (!l.length) {
-                ['No answers timed yet.', '', 'Each scan, fault detail or name lookup is timed:', 'scan once and come back here.']
+                ['Відповідей ще немає.', '', 'Час вимірюється під час сканування й запитів даних.', 'Запустіть сканування й поверніться на цю вкладку.']
                     .forEach((x, i) => cv.text(x, 48, 130 + i * 32, 21, i ? t.dim : t.text, { font: i ? 'label' : 'bold' }));
             } else {
                 const top = l.slice(0, 9), mx = Math.max.apply(null, top.map((u) => u.max)) || 1, x0 = 330, bw = 520;
-                cv.text('Average', x0, 114, 14, t.dim, { font: 'bold', spacing: 0.3 });
-                cv.text('slowest', x0 + bw, 114, 14, t.dim, { align: 'right' });
-                cv.text('Last', 990, 114, 14, t.dim, { align: 'right', font: 'bold', spacing: 0.3 });
+                cv.text('Середній', x0, 114, 14, t.dim, { font: 'bold', spacing: 0.3 });
+                cv.text('Найдовший', x0 + bw, 114, 14, t.dim, { align: 'right' });
+                cv.text('Останній', 990, 114, 14, t.dim, { align: 'right', font: 'bold', spacing: 0.3 });
                 top.forEach((u, i) => {
                     const y = 148 + i * 38, col = u.avg > 1000 ? t.crit : u.avg > 250 ? t.warn : GO;
                     const nm = fit(cv, ecuName(u.addr), 19, u.pending ? 190 : 270);
                     cv.text(nm, 48, y + 6, 19, t.text);
-                    if (u.pending) cv.text(u.pending + 'x wait', 56 + cv.textWidth(nm, 19), y + 6, 15, t.warn);
+                    if (u.pending) cv.text('Очік.: ' + u.pending, 56 + cv.textWidth(nm, 19), y + 6, 15, t.warn);
                     cv.roundRect(x0, y - 8, bw, 14, 7, t.track);
                     cv.roundRect(x0, y - 8, Math.max(10, bw * u.avg / mx), 14, 7, col);
                     cv.fillRect(Math.round(x0 + bw * u.max / mx) - 1, y - 12, 3, 22, withAlpha(t.text, 0.7));
-                    cv.text(Math.round(u.avg) + ' ms', x0 + bw + 14, y + 6, 18, t.text, { font: 'num' });
+                    cv.text(Math.round(u.avg) + ' мс', x0 + bw + 14, y + 6, 18, t.text, { font: 'num' });
                     cv.text(u.last === null ? '--' : String(Math.round(u.last)), 990, y + 6, 17, t.dim, { align: 'right' });
                 });
-                cv.text('Bar: the average answer time. White tick: the slowest. "wait": the unit said it needs longer (NRC 78).', 48, 500, 16, t.dim);
+                cv.text('Смуга — середній час, біла риска — найдовший. Очікування — блок просить більше часу (NRC 78).', 48, 500, 16, t.dim);
             }
-            G.panel(cv, t, 1040, 44, 536, 250, 'Our requests a second');
+            G.panel(cv, t, 1040, 44, 536, 250, 'Запитів за секунду');
             const peak = Math.max(4, Math.max.apply(null, ps));
-            G.chart(cv, t, 1052, 104, 512, 180, { xMin: -60, xMax: 0, yMin: 0, yMax: Math.ceil(peak / 2) * 2, xFmt: (v) => (v ? v + ' s' : 'now'),
+            G.chart(cv, t, 1052, 104, 512, 180, { xMin: -60, xMax: 0, yMin: 0, yMax: Math.ceil(peak / 2) * 2, xFmt: (v) => (v ? v + ' с' : 'зараз'),
                 series: [{ pts: ps.map((n, i) => [i - 59, n]), color: t.accent, width: 2.5, fill: 0.18 }] });
-            cv.text(ps.reduce((a, b) => a + b, 0) + ' in the last minute', 1556, 82, 16, t.dim, { align: 'right' });
-            G.panel(cv, t, 1040, 310, 536, 202, 'What this shows');
-            ['Only how this app\'s own requests are answered:', 'from the moment one goes out until the unit', 'replies. The real load on the car\'s buses is', 'not visible to apps, so it is not shown here.', 'Nothing here sends anything by itself.']
+            cv.text(ps.reduce((a, b) => a + b, 0) + ' за останню хвилину', 1556, 82, 16, t.dim, { align: 'right' });
+            G.panel(cv, t, 1040, 310, 536, 202, 'Що показано');
+            ['Вимірюємо час від надсилання запиту', 'цією програмою до відповіді блока.', 'Загальне навантаження на шини авто', 'програмі недоступне.', 'Ця вкладка сама не надсилає запитів.']
                 .forEach((x, i) => cv.text(x, 1064, 384 + i * 26, 17, i === 4 ? t.text : t.dim));
         }
 
