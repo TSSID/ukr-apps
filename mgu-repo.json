@@ -69,5 +69,46 @@
         "ID8"
       ]
     }
+  ],
+  "components": [
+    {
+      "id": "sys_monitor",
+      "kind": "app",
+      "path": "monitor/apps/sys_monitor",
+      "manifest": "app.json",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "build": {
+        "python": "monitor/kit/tools/build.py",
+        "sdk": "monitor/oap-sdk",
+        "args": [
+          "sys_monitor"
+        ],
+        "output": "monitor/dist/sys_monitor@{version}.tgz",
+        "shared": [
+          "monitor/kit",
+          "monitor/uk.json",
+          "monitor/LICENSE",
+          "monitor/LICENSE.MIT"
+        ]
+      }
+    },
+    {
+      "id": "robertn_waze_cluster",
+      "kind": "app",
+      "path": "maps/robertn_waze_cluster",
+      "build": "unit",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "waze-on-cluster": "0.15.0"
+      }
+    }
   ]
 }
