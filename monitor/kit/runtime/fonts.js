@@ -32,7 +32,7 @@ function get(name, size, text) {
     // Georgian: its base family again with the Georgian letters added (kit/tools/bake_georgian.py),
     // bold from bold-ka and the rest from label-ka, so the Latin around it looks the same
     else if (text && GEORGIAN.test(text) && family(name === 'bold' ? 'bold-ka' : 'label-ka')) name = name === 'bold' ? 'bold-ka' : 'label-ka';
-    if (text && /[А-Яа-яІіЇїЄєҐґ]/.test(text)) name = 'cyrillic';
+    if (text && /[А-Яа-яІіЇїЄєҐґ]/.test(text)) name = name === 'bold' ? 'bold' : 'label';
     const fam = family(name) || family('label');
     if (!fam) return null;
     let best = null;
