@@ -21,7 +21,22 @@ const mgu = require('./kit/mgu');
 const { Program } = require('./program');
 const { withAlpha } = require('./kit/canvas');
 const G = require('./kit/gauges');
-const { t: translate } = require('./kit/i18n');
+const language = require('./kit/i18n');
+const translate = language.t;
+const isUA = () => language.getLanguage() === 'uk';
+if (isUA()) Object.assign(language.dict, {
+    "Stops every app's work on the car": 'Зупиняє роботу всіх застосунків в авто',
+    'Press again to stop every app': 'Натисніть ще раз для зупинки всіх застосунків',
+    'High pressure fuel': 'Пальне · високий тиск', 'Low pressure fuel': 'Пальне · низький тиск',
+    'Intake air above outside': 'Впуск − довкілля',
+    'Ignition timing (before TDC)': 'Кут випередження',
+    'Boost: target vs actual': 'Наддув', 'Air charge: requested vs actual': 'Наповнення циліндрів',
+    'target only: the actual value does not answer': 'Немає фактичних даних',
+});
+function fitSize(cv, text, size, width, opts) {
+    while (size > 12 && cv.textWidth(text, size, opts) > width) size--;
+    return size;
+}
 const Demo = require('./demo');
 const Engine = require('./kit/engine');
 const { GearGuess, selectionOf } = require('./kit/car');
@@ -938,6 +953,10 @@ mgu.run({
         /** min / max of a history for a tile's last line. */
         const mm = (h, f, dec, what) => {
             const v = h.filter(G.isNum);
+            if (isUA()) {
+                const span = what === 'heat soak' ? 'Нагрів' : '5 хв';
+                return v.length ? span + ' · мін. ' + G.fmt(f(Math.min.apply(null, v)), dec) + '  макс. ' + G.fmt(f(Math.max.apply(null, v)), dec) : span;
+            }
             return v.length ? (what || 'last 5 min') + '  ·  min ' + G.fmt(f(Math.min.apply(null, v)), dec) + '  max ' + G.fmt(f(Math.max.apply(null, v)), dec) : (what || 'last 5 min');
         };
         /** Draw the tiles of a page; a page with nothing to show says so. */
@@ -951,7 +970,17 @@ mgu.run({
             grid(tiles.length).forEach((b, i) => {
                 const g = tiles[i];
                 if (g.draw) g.draw(cv, t, b.x, b.y, b.w, b.h);
-                else G.stat(cv, t, b.x, b.y, b.w, b.h, Object.assign({ size: b.h > 200 ? 100 : 64 }, g));
+                else {
+                    const width = b.w - 36;
+                    const size = fitSize(cv, G.fmt(g.value, g.decimals), b.h > 200 ? 100 : 64,
+                        width - (g.unit ? 10 + cv.textWidth(g.unit, 28) : 0), { font: 'num' });
+                    G.stat(cv, t, b.x, b.y, b.w, b.h, Object.assign({}, g, { size, sub: g.sub ? ' ' : '' }));
+                    if (g.sub) {
+                        const style = { spacing: 0.3 };
+                        const bottom = b.y + b.h + (b.y + b.h >= 500 ? cv.extra || 0 : 0);
+                        cv.text(g.sub, b.x + 18, bottom - G.MARGIN, fitSize(cv, g.sub, 22, width, style), t.dim, style);
+                    }
+                }
             });
         }
 
@@ -972,17 +1001,20 @@ mgu.run({
 
         /** Misfires this driving cycle, or since Reset: the total big, each cylinder below (from OBD service 06). */
         function misfireTile(cv, t, x, y, w, h, raw) {
-            const p = G.panel(cv, t, x, y, w, h, 'Misfires'), yb = p.y + p.h;       // (a bottom tile's panel goes on down)
+            const p = G.panel(cv, t, x, y, w, h, isUA() ? 'Пропуски' : 'Misfires'), yb = p.y + p.h;       // (a bottom tile's panel goes on down)
             const { counts, since } = misShown(raw);
             const ok = Array.isArray(counts) && counts.length, big = h > 200 ? 100 : 64;
             const total = ok ? counts.reduce((a, c) => a + (c || 0), 0) : null;
             // a healthy engine counts a few each drive; the engine unit only flags misfires at ~1-2 % of revolutions,
             // so small counts are shown as normal (issue #191)
             const col = !ok ? t.dim : total === 0 ? GO : total < MIS_WARN ? t.text : total < MIS_CRIT ? t.warn : t.crit;
-            const tw = cv.text(ok ? String(total) : '--', x + 18, y + 52 + big * 0.78, big, col, { font: 'num' });
+
             const at = since ? new Date(since) : null, pad = (n) => (n < 10 ? '0' : '') + n;
-            cv.text(!ok ? '' : at ? translate('since reset') + ' ' + pad(at.getHours()) + ':' + pad(at.getMinutes()) : 'this drive',
-                x + 28 + tw, y + 52 + big * 0.78, 24, t.dim);
+            const note = !ok ? '' : at ? (isUA() ? 'Від' : translate('since reset')) + ' ' + pad(at.getHours()) + ':' + pad(at.getMinutes()) : (isUA() ? 'За поїздку' : 'this drive');
+            const count = ok ? String(total) : '--';
+            const fs = fitSize(cv, count, big, w - 48 - cv.textWidth(note, 21), { font: 'num' });
+            const tw = cv.text(count, x + 18, y + 52 + big * 0.78, fs, col, { font: 'num' });
+            cv.text(note, x + 30 + tw, y + 52 + big * 0.78, 21, t.dim);
             // Reset: the counts from now on (asks once more: Confirm); only while there are counts to reset
             if (ok) {
                 G.button(cv, t, x + w - 18 - 132, y + 14, 132, 40, 'Reset', () => {
@@ -999,7 +1031,7 @@ mgu.run({
                 const cx = x + 18 + i * (cw + gap), hit = G.isNum(c) && c >= MIS_CYL_WARN;
                 cv.roundRect(cx, cy, cw, ch, 8, withAlpha(hit ? t.warn : t.track, hit ? 0.18 : 0.9));
                 cv.text((cw > 84 ? 'Cyl ' : '') + (i + 1), cx + cw / 2, cy + 26, 22, t.dim, { align: 'center', font: 'bold' });
-                cv.text(G.isNum(c) ? String(c) : '-', cx + cw / 2, cy + ch - 10, 34, !G.isNum(c) ? t.dim : hit ? t.warn : t.text, { align: 'center', font: 'num' });
+                cv.text(G.isNum(c) ? String(c) : '-', cx + cw / 2, cy + ch - 10, fitSize(cv, String(c), 34, cw - 4, { font: 'num' }), !G.isNum(c) ? t.dim : hit ? t.warn : t.text, { align: 'center', font: 'num' });
             });
         }
 
@@ -1014,12 +1046,17 @@ mgu.run({
             const gap = has && G.isNum(tg) ? a - tg : null, judged = G.isNum(gap) && tg > g.idle;
             const col = !has ? t.dim : !judged || Math.abs(gap) < g.tol ? t.text : gap > 0 ? t.crit : t.warn;
             const base = y + 52 + big * 0.78;
-            const vw = cv.text(has ? G.fmt(a, g.decimals) : '--', x + 18, base, big, col, { font: 'num' });
+            const target = G.isNum(tg) ? G.fmt(tg, g.decimals) : '--';
+            const targetSize = h > 200 ? 40 : 30;
+            const reserve = Math.max(cv.textWidth(target, targetSize, { font: 'num' }), cv.textWidth(g.targetLabel, 18, { font: 'bold', spacing: 0.3 }));
+            const actual = has ? G.fmt(a, g.decimals) : '--';
+            const fs = fitSize(cv, actual, big, w - 62 - reserve - (has ? cv.textWidth(g.unit, 26) : 0), { font: 'num' });
+            const vw = cv.text(actual, x + 18, base, fs, col, { font: 'num' });
             if (has) cv.text(g.unit, x + 26 + vw, base, 26, t.dim);
             // target, top right
             const r = x + w - 18;
             cv.text(g.targetLabel, r, y + 76, 18, t.dim, { font: 'bold', spacing: 0.3, align: 'right' });
-            cv.text(G.isNum(tg) ? G.fmt(tg, g.decimals) : '--', r, y + 76 + (h > 200 ? 46 : 36), h > 200 ? 40 : 30, G.isNum(tg) ? t.text : t.dim, { font: 'num', align: 'right' });
+            cv.text(target, r, y + 76 + (h > 200 ? 46 : 36), targetSize, G.isNum(tg) ? t.text : t.dim, { font: 'num', align: 'right' });
             if (h > 200) {
                 // both over the last 5 minutes, on one scale
                 const ha = g.histA || [], ht = g.histT || [], all = ha.concat(ht).filter(G.isNum);
@@ -1036,7 +1073,10 @@ mgu.run({
                 : !judged ? 'on target' + (G.isNum(gap) ? ' (idle)' : '')
                     : Math.abs(gap) < g.tol ? 'on target  ·  ' + (gap >= 0 ? '+' : '') + G.fmt(gap, g.decimals) + ' ' + g.unit
                         : (gap > 0 ? '+' : '') + G.fmt(gap, g.decimals) + ' ' + g.unit + (gap > 0 ? ' over target' : ' under target');
-            cv.text(sub, x + 18, yb - G.MARGIN, 22, judged && Math.abs(gap) >= g.tol ? col : t.dim, { spacing: 0.3 });
+            const info = isUA() && has && G.isNum(tg) ? (!judged ? 'Без навантаження' :
+                (Math.abs(gap) < g.tol ? 'У нормі' : gap > 0 ? 'Вище цілі' : 'Нижче цілі') + ' · ' +
+                (gap > 0 ? '+' : '') + G.fmt(gap, g.decimals) + ' ' + (g.unit === 'bar' ? 'бар' : g.unit)) : sub;
+            cv.text(info, x + 18, yb - G.MARGIN, fitSize(cv, info, 22, w - 36, { spacing: 0.3 }), judged && Math.abs(gap) >= g.tol ? col : t.dim, { spacing: 0.3 });
         }
 
         function drawFuel(cv, t, d) {
@@ -1049,7 +1089,7 @@ mgu.run({
             };
             const dT = (x) => (G.isNum(x) ? (settings.get('tempUnit') === 'f' ? x * 1.8 : x) : null);
             const iatRise = G.isNum(val('iat')) && G.isNum(d.ambient) ? d.iat - d.ambient : null;
-            const off = running ? '' : '  ·  engine off';
+            const off = running ? '' : isUA() ? ' · двигун вимкнено' : '  ·  engine off';
             drawTiles(cv, t, [
                 shown('iat') && { label: 'Intake air (IAT)', value: T(val('iat')), unit: tU(), decimals: 0, history: hist.iat.map(T),
                     zones: [{ from: T(50), to: T(65), color: 'warn' }, { from: T(65), to: 999, color: 'crit' }],
