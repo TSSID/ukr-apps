@@ -55,7 +55,9 @@ function draw(cv, G, t, v, act) {
     // --- state word (big), centered below the figure (no DME/version clutter) ---
     const word = v.confirmed !== 'UNKNOWN' ? v.confirmed : v.requested;
     const col = word === 'OPEN' ? (t.accent2 || '#81c4ff') : word === 'CLOSED' ? (t.crit || '#ef2b2d') : t.text;
-    cv.text(G.nameCase(word), W / 2, bottom - 96, 48, col, { align: 'center', font: 'bold', spacing: 0.3 });
+    const stateLabel = getLanguage() === 'uk' && word === 'OPEN'
+        ? (v.confirmed === 'OPEN' ? 'Відкрито' : 'Запит на відкриття') : G.nameCase(word);
+    cv.text(stateLabel, W / 2, bottom - 96, 48, col, { align: 'center', font: 'bold', spacing: 0.3 });
 
     // only a genuine safety block speaks up; a timeout / no-answer (car asleep) shows
     // NOTHING, and no "sending…" clutter either.
@@ -223,7 +225,9 @@ function drawBurbles(cv, G, t, m, act, bottom) {
 function drawAsd(cv, G, t, m, act, bottom) {
     const cy = G.TOP + (bottom - G.TOP - 96) / 2 - 20;
     const word = m.asd === true ? 'ON' : m.asd === false ? 'OFF' : '–';
-    cv.text(G.nameCase(word), W / 2, cy + 30, 112, m.asd == null ? t.dim : t.text, { align: 'center', font: 'bold', spacing: 0.3 });
+    const stateLabel = getLanguage() === 'uk' && word === 'OPEN'
+        ? (v.confirmed === 'OPEN' ? 'Відкрито' : 'Запит на відкриття') : G.nameCase(word);
+    cv.text(stateLabel, W / 2, cy + 30, 112, m.asd == null ? t.dim : t.text, { align: 'center', font: 'bold', spacing: 0.3 });
     cv.text('Active Sound Design · the last setting the DME accepted', W / 2, cy + 74, 18, t.dim,
         { align: 'center', font: 'label', spacing: 0.3 });
     noteLine(cv, G, t, m, bottom);
@@ -237,7 +241,9 @@ function drawXDrive(cv, G, t, x, act, bottom) {
     const cy = G.TOP + 30;
     const word = x.mode === 'AWD' ? 'AWD' : x.mode === 'RWD' ? 'RWD' : x.mode === 'REQUESTED' ? 'RWD REQUESTED' : '–';
     const col = x.mode === 'RWD' ? RED(t) : x.mode === 'AWD' ? t.text : x.mode === 'REQUESTED' ? (t.warn || '#d29922') : t.dim;
-    cv.text(G.nameCase(word), W / 2, cy + 64, x.mode === 'REQUESTED' ? 64 : 96, col, { align: 'center', font: 'bold', spacing: 0.3 });
+    const stateLabel = getLanguage() === 'uk' && word === 'OPEN'
+        ? (v.confirmed === 'OPEN' ? 'Відкрито' : 'Запит на відкриття') : G.nameCase(word);
+    cv.text(stateLabel, W / 2, cy + 64, x.mode === 'REQUESTED' ? 64 : 96, col, { align: 'center', font: 'bold', spacing: 0.3 });
     const from = x.modeFrom === 'lmv' ? 'read from the transfer case' : 'read from the DSC';
     const back = x.onAvailable ? 'xDrive on brings it back' : 'back after an ignition cycle';
     const sub = x.mode === 'AWD' ? 'xDrive active · ' + from
@@ -252,9 +258,9 @@ function drawXDrive(cv, G, t, x, act, bottom) {
     // the conditions the DSC wants: green = seen, red = not met, grey = the head unit cannot tell
     const uk = getLanguage() === 'uk';
     const shortLabels = {
-        'Live car data': 'Дані авто', 'Ignition on': 'Запалювання ON', 'Engine off': 'Двигун OFF',
+        'Live car data': 'Дані авто', 'Ignition on': 'Запалювання вкл', 'Engine off': 'Двигун викл',
         'Stationary': 'Авто стоїть', 'Selector in P': 'Селектор P', 'Selector in P or D': 'Селектор P або D',
-        'Parking brake on': 'Ручник увімкнено', 'Engine running or READY': 'Двигун ON / READY'
+        'Parking brake on': 'Ручник вкл', 'Engine running or READY': 'Двигун вкл / READY'
     };
     const checks = x.checks || [];
     const cw = 230, cx0 = (W - checks.length * cw) / 2, ry = cy + 150;
