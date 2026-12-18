@@ -19,7 +19,7 @@
 
 const IMG = require('./muffler_img');
 const { Canvas } = require('./kit/canvas');
-const { t: translate } = require('./kit/i18n');
+const { t: translate, getLanguage } = require('./kit/i18n');
 
 const W = 1600, H = 520;
 
@@ -250,13 +250,22 @@ function drawXDrive(cv, G, t, x, act, bottom) {
     cv.text(sub, W / 2, cy + 100, 18, t.dim, { align: 'center', font: 'label', spacing: 0.3 });
 
     // the conditions the DSC wants: green = seen, red = not met, grey = the head unit cannot tell
+    const uk = getLanguage() === 'uk';
+    const shortLabels = {
+        'Live car data': 'Дані авто', 'Ignition on': 'Запалювання ON', 'Engine off': 'Двигун OFF',
+        'Stationary': 'Авто стоїть', 'Selector in P': 'Селектор P', 'Selector in P or D': 'Селектор P або D',
+        'Parking brake on': 'Ручник увімкнено', 'Engine running or READY': 'Двигун ON / READY'
+    };
     const checks = x.checks || [];
     const cw = 230, cx0 = (W - checks.length * cw) / 2, ry = cy + 150;
     checks.forEach((c, i) => {
         const dot = c.ok === true ? (t.go || '#2fd27a') : c.ok === false ? RED(t) : G.withAlpha('#ffffff', 0.35);
         const x0 = cx0 + i * cw + 20;
         cv.circle(x0 + 7, ry - 6, 7, dot);
-        cv.text(c.label, x0 + 22, ry, 17, c.ok === false ? t.text : t.dim, { font: 'label' });
+        const caption = (uk && shortLabels[c.label]) || c.label;
+        let size = 17;
+        while (size > 13 && cv.textWidth(caption, size, { font: 'label' }) > cw - 40) size--;
+        cv.text(caption, x0 + 22, ry, size, c.ok === false ? t.text : t.dim, { font: 'label' });
     });
     const dsc = (x.index ? (x.unit || 'DSC') + ' ' + x.index + (x.tested ? ' · tested variant' : ' · untested variant') : 'DSC variant unknown')
         + (x.path === 'vip' ? ' · via VIP ' + x.vipIndex : '');
@@ -273,10 +282,10 @@ function drawXDrive(cv, G, t, x, act, bottom) {
     // the steering-wheel key (cancel_hold.js), when its setting is on
     if (x.wheel && x.wheel.mode !== 'off') cv.text(x.wheel.text, W / 2, ry + 108, 17, x.wheel.mode === 'learn' ? (t.warn || '#d29922') : t.dim, { align: 'center', font: 'label' });
     noteLine(cv, G, t, x, bottom);
-    const offBtn = [x.confirmWhat === 'off' ? 'Confirm xDrive off' : 'xDrive off', act.xdriveOff, x.confirmWhat === 'off'];
+    const offBtn = [x.confirmWhat === 'off' ? (uk ? 'Вимкнути xDrive?' : 'Confirm xDrive off') : 'xDrive off', act.xdriveOff, x.confirmWhat === 'off'];
     // "xDrive on" only on the DSC variants where 2E DB E1 01 was measured to work (xdrive.js ON_INDEX)
     if (x.onAvailable) {
-        buttonRow(cv, G, t, [offBtn, [x.confirmWhat === 'on' ? 'Confirm xDrive on' : 'xDrive on', act.xdriveOn, x.confirmWhat === 'on']],
+        buttonRow(cv, G, t, [offBtn, [x.confirmWhat === 'on' ? (uk ? 'Увімкнути xDrive?' : 'Confirm xDrive on') : 'xDrive on', act.xdriveOn, x.confirmWhat === 'on']],
             bottom, 300, x.busy, 'la_xd');
     } else buttonRow(cv, G, t, [offBtn], bottom, 360, x.busy, 'la_xd');
     return cv;
