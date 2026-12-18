@@ -36,9 +36,9 @@ const IDLE = { grey: dim(GREY, IDLE_DIM), white: dim('#f2f4f7', IDLE_DIM) };
 const WIDTHS = { close: 100, normal: SW, wide: 180 };
 // what goes between the arrows (setting hudIndMiddle, #323): Auto Hold, the time, a snowflake at FROST_C and colder, nothing
 const MIDDLES = { hold: 1, clock: 1, frost: 1, off: 1 };
-// the time needs this much more room between the arrows than the Auto Hold ring (a 24 h time is about 47 px wide,
+// the time needs this much more room between the arrows than the Auto Hold ring (a 24 h time is about 55 px wide,
 // the ring 23): the same space either side of it as the ring has with each gap (#323)
-const CLOCK_W = 26;
+const CLOCK_W = 32;
 // the time's colour (setting hudIndClockColour): white or grey, or the arrows' colour
 const CLOCK_COLOURS = { white: '#f2f4f7', grey: GREY, arrows: null };
 const FROST_C = 3, ICE = '#bfe6ff';

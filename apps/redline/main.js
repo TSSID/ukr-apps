@@ -51,6 +51,21 @@
  */
 const fs = require('fs');
 const path = require('path');
+const local = require('./kit/i18n');
+const ua = () => local.getLanguage() === 'uk';
+if (ua()) {
+    for (const k of Object.keys(local.dict)) {
+        if (typeof local.dict[k] === 'string') local.dict[k] = local.dict[k].replace(/проєк/g, 'проек').replace(/Проєк/g, 'Проек');
+    }
+    Object.assign(local.dict, {
+        'HUD colours': 'Колір проекції', 'Gear font': 'Шрифт передач', 'RPM as': 'Оберти',
+        'Alerts': 'Сигнали', 'Also': 'Додатково', 'Knock warning': 'Детонація', 'Launch time': 'Розгін',
+        'ARROWS TO': 'До передачі', 'When braking': 'При гальмуванні', 'Gear mode': 'Режим',
+        'Rev bar': 'Шкала', 'Unlit': 'Неактивні', 'Other arrow': 'Інша стрілка',
+        'Frost': 'Лід', 'Middle': 'Центр', 'Gap': 'Крок', 'Show on HUD': 'Показувати на проекції',
+        'HUD looks': 'Вигляд проекції', 'Off: not shown on the HUD': 'На проекції вимкнено'
+    });
+}
 const mgu = require('./kit/mgu');
 const { withAlpha, ramp } = require('./kit/canvas');
 const G = require('./kit/gauges');
@@ -757,7 +772,7 @@ async function runRedline(ctx) {
          *  the right one's: the page's), the current one filled. */
         function choiceRow(cv, t, y, label, key, cur, options, disabled, x0, lw) {
             cv.text(label, x0 ? x0 : 40, y + 27, 18, t.dim, { font: 'bold', spacing: 0.3 });
-            const x = (x0 || 40) + (lw || (x0 ? 120 : 160)), end = x0 ? 1576 : 800;
+            const x = (x0 || 40) + Math.max(lw || (x0 ? 120 : 160), cv.textWidth(label, 18, { font: 'bold', spacing: 0.3 }) + 18), end = x0 ? 1576 : 800;
             G.segment(cv, t, x, y, end - x, 40, options.map((op) => ({ label: op[1], run: () => { (studio.P || settings).set(key, op[0]); return render(); },
                 on: op[0] === cur, busy: disabled, key: 'studio_' + key + '_' + op[0] })));
         }
@@ -889,7 +904,15 @@ async function runRedline(ctx) {
             const offText = Object.keys(off).map((k) => k + ' ' + off[k] + ' px').join(', ');
             const hint = over ? nOn + ' on: the first ' + Hud.MAX_READOUTS + ' that have a value show'
                 : offText ? 'Partly outside the windshield (' + offText + '), as measured on one car' : STUDIO_HINT[studio.panel];
-            cv.text(hint, 1576, 388, 16, over || offText ? t.warn : t.dim, { align: 'right' });
+            const brief = ua() ? (over ? 'Обрано ' + nOn + '. Видно перші ' + Hud.MAX_READOUTS + ' з даними'
+                : offText ? 'За межами проекції ' + offText : {
+                    look: 'Колір, шрифт передач і формат обертів', gauge: 'Освітлення та елементи тахометра',
+                    readouts: 'Виберіть показники для проекції', alerts: 'Сигнали й підказки перемикання',
+                    indicators: 'Поворотники й Auto Hold під тахометром', place: 'Розмір і положення на склі', tyres: 'Тиск і температура шин'
+                }[studio.panel]) : hint;
+            let hintSize = 16;
+            while (hintSize > 12 && cv.textWidth(brief, hintSize) > 1576 - tx) hintSize--;
+            if (cv.textWidth(brief, hintSize) <= 1576 - tx) cv.text(brief, 1576, 388, hintSize, over || offText ? t.warn : t.dim, { align: 'right' });
             // two columns of controls: the left one's label at 40, the right one's at RX
             const RX = 840, R1 = 414, R2 = 462;
             const isM = Hud.M_STYLES.indexOf(o.style) >= 0, seg7 = o.style === 'digital' || o.style === 'vfd' || o.style === 'vector';
@@ -965,7 +988,7 @@ async function runRedline(ctx) {
             } else if (studio.panel === 'tyres') {
                 // the tyre widget: when it shows, its unit, its parts, and its corner (the directions' too)
                 const w = HudTyres.widgetOf(settings);
-                choiceRow(cv, t, R1, 'Show', 'hudTyreWidget', w.show, [['low', 'When low'], ['warm', 'Warming up'], ['always', 'Always'], ['off', 'Off']]);
+                choiceRow(cv, t, R1, 'Show', 'hudTyreWidget', w.show, [['low', ua() ? 'Низький тиск' : 'When low'], ['warm', 'Warming up'], ['always', 'Always'], ['off', 'Off']]);
                 choiceRow(cv, t, R1, 'UNIT', 'hudTyreUnit', w.unit, [['bar', 'bar'], ['psi', 'psi'], ['kpa', 'kPa']], w.show === 'off', RX, 120);
                 switches(cv, t, R2, 'Parts', [
                     ['Car', w.car, () => settings.set('hudTyreCar', !w.car)],
@@ -973,7 +996,7 @@ async function runRedline(ctx) {
                     ['Temperature', w.temp, () => settings.set('hudTyreTemp', !w.temp)],
                 ]);
                 // (two step groups need ~380 px each: from just after the parts, not from the right column)
-                cv.text('Move', 615, R2 + 27, 18, t.dim, { font: 'bold', spacing: 0.3 });
+                cv.text(ua() ? 'Зсув' : 'Move', 615, R2 + 27, 18, t.dim, { font: 'bold', spacing: 0.3 });
                 const corner = (v) => (v === 0 ? 'corner' : (v > 0 ? '+' : '') + v);
                 stepButtons(cv, t, 700, R2, 'hudNavX', [['Left', -1], ['Right', 1]], corner);
                 stepButtons(cv, t, 1090, R2, 'hudNavY', [['Up', -1], ['Down', 1]], corner);
@@ -983,7 +1006,7 @@ async function runRedline(ctx) {
                 stepButtons(cv, t, 200, R1, 'hudSize', [['Smaller', -1], ['Bigger', 1]], (v) => v + ' %');
                 // with Cluster functions' map on the HUD: Redline's HUD, or the map while a route runs, or the map (issue #322)
                 const wm = settings.get('hudWithMap');
-                choiceRow(cv, t, R1, 'With map', 'hudWithMap', wm === 'route' || wm === 'map' ? wm : 'redline', [['redline', 'Redline'], ['route', 'Map on a route'], ['map', 'Map']], false, RX, 150);
+                choiceRow(cv, t, R1, 'With map', 'hudWithMap', wm === 'route' || wm === 'map' ? wm : 'redline', [['redline', 'Redline'], ['route', ua() ? 'На маршруті' : 'Map on a route'], ['map', 'Map']], false, RX, 150);
                 cv.text('Move', 40, R2 + 27, 18, t.dim, { font: 'bold', spacing: 0.3 });
                 stepButtons(cv, t, 200, R2, 'hudX', [['Left', -1], ['Right', 1]], (v) => (v === 0 ? 'centre' : (v > 0 ? '+' : '') + v + ' px'));
                 stepButtons(cv, t, 700, R2, 'hudY', [['Up', -1], ['Down', 1]], (v) => (v === 0 ? 'default' : (v > 0 ? '+' : '') + v + ' px'));
@@ -1003,10 +1026,10 @@ async function runRedline(ctx) {
                     on: op[0] === cur, busy: disabled, key: 'studio_' + key + '_' + op[0] })));
             };
             // (Show on HUD: the switch in the preview's corner)
-            seg('Middle', 40, 130, 440, R1, 'hudIndMiddle', st.middle, [['hold', 'Auto Hold'], ['clock', 'Time'], ['frost', 'Frost'], ['off', 'Nothing']], !on);
-            seg('Colour', 590, 680, 350, R1, 'hudIndColour', st.colour, [['green', 'Green'], ['white', 'White'], ['amber', 'Amber'], ['blue', 'Blue']], !on);
-            seg('Other arrow', 1050, 1170, 406, R1, 'hudIndIdle', st.idle, [['off', 'Off'], ['grey', 'Grey'], ['white', 'White']], !on);
-            seg('Gap', 40, 130, 330, R2, 'hudIndGap', st.gap, [['close', 'Close'], ['normal', 'Normal'], ['wide', 'Wide']], !on);
+            seg('Middle', 40, 130, 350, R1, 'hudIndMiddle', st.middle, [['hold', ua() ? 'Hold' : 'Auto Hold'], ['clock', 'Time'], ['frost', 'Frost'], ['off', 'Nothing']], !on);
+            seg('Colour', 494, 558, 482, R1, 'hudIndColour', st.colour, [['green', ua() ? 'Зелений' : 'Green'], ['white', 'White'], ['amber', ua() ? 'Бурштин' : 'Amber'], ['blue', 'Blue']], !on);
+            seg('Other arrow', 1050, 1190, 386, R1, 'hudIndIdle', st.idle, [['off', 'Off'], ['grey', 'Grey'], ['white', 'White']], !on);
+            seg('Gap', 40, 130, 330, R2, 'hudIndGap', st.gap, [['close', ua() ? 'Малий' : 'Close'], ['normal', ua() ? 'Норма' : 'Normal'], ['wide', ua() ? 'Широкий' : 'Wide']], !on);
             stepButtons(cv, t, 490, R2, 'hudIndSize', [['Smaller', -1], ['Bigger', 1]], (v) => v + ' %');
             const auto = (v) => (v === 0 ? 'auto' : (v > 0 ? '+' : '') + v);
             stepButtons(cv, t, 880, R2, 'hudIndX', [['Left', -1], ['Right', 1]], auto);
@@ -1014,7 +1037,7 @@ async function runRedline(ctx) {
         }
         /** READOUTS has two sets of switches: engine and temperatures, or electrical (12 V, hybrid battery). */
         function readoutsPick(cv, t) {
-            segmented(cv, t, 1390, 416, [['engine', 'Engine'], ['electric', 'Electric']], studio.readouts === 'electric' ? 'electric' : 'engine',
+            segmented(cv, t, 1310, 416, ua() ? [['engine', 'Двигун'], ['electric', 'Електрика']] : [['engine', 'Engine'], ['electric', 'Electric']], studio.readouts === 'electric' ? 'electric' : 'engine',
                 (v) => { studio.readouts = v; }, 'studio_ro_');
         }
         const STUDIO_HINT = {
@@ -1054,8 +1077,19 @@ async function runRedline(ctx) {
         function switches(cv, t, y, label, list, x0) {
             if (label) cv.text(label, x0 || 40, y + 27, 18, t.dim, { font: 'bold', spacing: 0.3 });
             let x = x0 ? x0 + (label ? 150 : 0) : 200;
+            const end = label === 'Engine' || label === '12 V' ? 1296 :
+                label === 'Show' || label === 'Also' ? 816 : label === 'Parts' ? 600 : 1576;
+            const compact = { 'G-force': 'Сила g', 'Torque': 'Момент', 'Power': 'Потужність', 'Knock': 'Детонація',
+                'Fuel': 'Пальне', 'Indicators': 'Сигнали', 'Shake': 'Вібрація', 'Only when cold or hot': 'Лише холодні й гарячі' };
+            const texts = list.map(c => (ua() && compact[c[0]]) || c[0]);
+            let fs = 18;
+            const widths = () => texts.map(txt => Math.ceil(cv.textWidth(txt, fs, { font: 'bold' })));
+            const total = () => widths().reduce((a,b) => a+b, 0);
+            while (fs > 12 && total() + list.length * 62 - 12 > end - x) fs--;
+            const pad = Math.min(64, Math.floor((end - x + 12 - total()) / list.length) - 12);
+            const ws = widths();
             list.forEach((c, i) => {
-                const on = !!c[1], txt = c[0], w = cv.textWidth(txt, 18, { font: 'bold' }) + 64, h = 40;
+                const on = !!c[1], txt = texts[i], w = ws[i] + pad, h = 40;
                 const S = t.sel || t.accent;
                 if (on) cv.roundRect(x - 3, y - 3, w + 6, h + 6, 13, withAlpha(S, 0.14));
                 cv.roundRect(x, y, w, h, 10, withAlpha('#ffffff', 0.09));
@@ -1063,7 +1097,7 @@ async function runRedline(ctx) {
                 cv.strokeRoundRect(x, y, w, h, 10, 1.5, on ? withAlpha(S, 0.75) : withAlpha('#ffffff', 0.2));
                 // the dot is a little LED: lit green when on, an empty ring when off
                 if (on) { cv.circle(x + 22, y + h / 2, 11, withAlpha(SWITCH_ON, 0.25)); cv.circle(x + 22, y + h / 2, 7, SWITCH_ON); } else cv.arc(x + 22, y + h / 2, 5.5, 7.5, 0, 360, withAlpha('#ffffff', 0.45));
-                cv.text(txt, x + 40, y + 27, 18, on ? t.text : t.dim, { font: 'bold' });
+                cv.text(txt, x + 36, y + 21 + fs / 3, fs, on ? t.text : t.dim, { font: 'bold' });
                 cv.target(x, y, w, h, () => { c[2](); return render(); }, 'studio_sw_' + y + '_' + i);
                 x += w + 12;
             });
@@ -1075,9 +1109,10 @@ async function runRedline(ctx) {
             const S = studio.P || settings, it = settings.item(key), steps = (it && it.steps) || [], cur = S.get(key);
             const i = Math.max(0, steps.indexOf(cur));
             const go = (d) => { const j = Math.max(0, Math.min(steps.length - 1, i + d)); S.set(key, steps[j]); return render(); };
-            const w0 = G.button(cv, t, x, y, 0, 40, buttons[0][0], () => go(buttons[0][1]), { key: 'studio_step_' + key + '_a', busy: i <= 0 });
-            cv.text(fmt(steps.length ? steps[i] : cur), x + (w0 || 120) + 70, y + 27, 18, t.text, { align: 'center', font: 'bold' });
-            G.button(cv, t, x + (w0 || 120) + 140, y, 0, 40, buttons[1][0], () => go(buttons[1][1]), { key: 'studio_step_' + key + '_b', busy: i >= steps.length - 1 });
+            const narrow = key.startsWith('hudInd');
+            const w0 = G.button(cv, t, x, y, narrow ? 108 : 0, 40, buttons[0][0], () => go(buttons[0][1]), { key: 'studio_step_' + key + '_a', busy: i <= 0 });
+            cv.text(fmt(steps.length ? steps[i] : cur), narrow ? x + 162 : x + (w0 || 120) + 70, y + 27, 18, t.text, { align: 'center', font: 'bold' });
+            G.button(cv, t, narrow ? x + 216 : x + (w0 || 120) + 140, y, narrow ? 108 : 0, 40, buttons[1][0], () => go(buttons[1][1]), { key: 'studio_step_' + key + '_b', busy: i >= steps.length - 1 });
         }
 
         let learnedView = null;
@@ -1266,7 +1301,7 @@ async function runRedline(ctx) {
 
         /** G20-style frame: tab bar with the page names along the top. */
         function header(cv, t, d) {
-            G.frame(cv, t, ['Tach', 'Shift log', 'Learned', 'HUD looks'].concat(ShiftPages.PAGES), page, [d.demo && { text: 'DEMO' }]);
+            G.frame(cv, t, ua() ? ['Тахометр', 'Журнал', 'Дані', 'Вигляд проекції', 'Час', 'Розгін', 'Кікдаун', 'Прогрів'] : ['Tach', 'Shift log', 'Learned', 'HUD looks'].concat(ShiftPages.PAGES), page, [d.demo && { text: 'DEMO' }]);
         }
 
         async function render() {

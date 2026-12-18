@@ -17,6 +17,7 @@ const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
 const { byMode, byBand, BANDS } = require('./kickdown');
 
+const uk = () => require('./kit/i18n').getLanguage() === 'uk';
 const GEAR_COL = ['#ff5a5a', '#ffa23a', '#ffd84a', '#2fd27a', '#3ac8ff', '#7d8bff', '#c06bff', '#ff6fb5', '#ffffff', '#aaaaaa'];
 const gc = (g) => GEAR_COL[(g - 1) % GEAR_COL.length];
 const isNum = G.isNum;
@@ -96,51 +97,53 @@ function pullLegend(cv, t, gl, x0, x1) {
 
 function pullPage(cv, t, s) {
     const cur = s.curves, gl = Object.keys(cur).map(Number).filter((g) => cur[g].length > 1).sort((a, b) => a - b);
-    const TITLE = 'How hard the car pulls in each gear';
+    const TITLE = (uk() ? 'Прискорення за передачами' : 'How hard the car pulls in each gear');
     G.panel(cv, t, 24, 44, 1100, 468, TITLE);
     let top = 0.2; gl.forEach((g) => cur[g].forEach((p) => { top = Math.max(top, p[1]); }));
     top = Math.ceil(top * 10 + 0.5) / 10;
     // (no '1k' under the axis: it would sit on the '0.0'; the g unit above the axis, clear of the top label: #300)
-    const c = G.chart(cv, t, 40, 100, 1068, 350, { padTop: 26, xMin: 1000, xMax: 7500, xStep: 1000, xFmt: (v) => (v > 1000 ? v / 1000 + 'k' : ''), xUnit: 'rpm', yMin: 0, yMax: top, yStep: top > 0.6 ? 0.2 : 0.1,
+    const c = G.chart(cv, t, 40, 100, 1068, 350, { padTop: 26, xMin: 1000, xMax: 7500, xStep: 1000, xFmt: (v) => (v > 1000 ? v / 1000 + 'k' : ''), xUnit: uk() ? 'об/хв' : 'rpm', yMin: 0, yMax: top, yStep: top > 0.6 ? 0.2 : 0.1,
         yFmt: (v) => v.toFixed(1), series: gl.map((g) => ({ pts: cur[g], color: gc(g), width: 3 })),
-        empty: 'Pull through the gears under load: one line per gear appears' });
+        empty: (uk() ? 'Після розгону під навантаженням з’являться лінії передач' : 'Pull through the gears under load: one line per gear appears') });
     cv.text('g', c.px - 8, c.py - 16, 14, t.dim, { align: 'right', font: 'bold' });
     pullLegend(cv, t, gl, 24 + 18 + cv.textWidth(TITLE, 26, { font: 'bold' }) + 28, 1108);
-    cv.text('Higher line: the car pushes you harder. A gear\'s line ends where the gearbox shifted up.', 48, 494, 17, t.dim);
+    cv.text((uk() ? 'Що вище лінія, то більше прискорення. Лінія закінчується під час переходу на вищу передачу.' : 'Higher line: the car pushes you harder. A gear\'s line ends where the gearbox shifted up.'), 48, 494, 17, t.dim);
 
     G.panel(cv, t, 1140, 44, 436, 468, 'Strongest pull');
     const rows = gl.map((g) => {
         const best = cur[g].reduce((m, p) => (p[1] > m[1] ? p : m), cur[g][0]);
-        return [{ text: String(g), color: gc(g) }, best[1].toFixed(2) + ' g', sp(best[0]) + ' rpm', isNum(s.ratios[g]) ? s.ratios[g].toFixed(1) : '--'];
+        return [{ text: String(g), color: gc(g) }, best[1].toFixed(2) + ' g', sp(best[0]) + (uk() ? '' : ' rpm'), isNum(s.ratios[g]) ? s.ratios[g].toFixed(1) : '--'];
     });
-    G.table(cv, t, 1160, 104, 396, [{ label: 'Gear', w: 70, font: 'bold' }, { label: 'Most g', w: 100, align: 'right' }, { label: 'At', w: 120, align: 'right' },
-        { label: 'rpm/kmh', w: 106, align: 'right' }], rows, { rowH: 40, size: 20, empty: 'None yet' });
-    cv.text('rpm/kmh: the gear\'s ratio as the car', 1160, 470, 15, t.dim);
-    cv.text('drives it (bigger = shorter gear)', 1160, 492, 15, t.dim);
+    G.table(cv, t, 1160, 104, 396, [{ label: uk() ? 'Пер.' : 'Gear', w: 70, font: 'bold' }, { label: uk() ? 'Макс. g' : 'Most g', w: 100, align: 'right' }, { label: uk() ? 'Об/хв' : 'At', w: 120, align: 'right' },
+        { label: uk() ? 'Коеф.' : 'rpm/kmh', w: 106, align: 'right' }], rows, { rowH: 40, size: 20, empty: 'None yet' });
+    cv.text((uk() ? 'Коеф. — об/хв на 1 км/год. Що він більший,' : 'rpm/kmh: the gear\'s ratio as the car'), 1160, 470, 15, t.dim);
+    cv.text((uk() ? 'то коротша передача.' : 'drives it (bigger = shorter gear)'), 1160, 492, 15, t.dim);
 }
 
 
 /* ---------- Kickdown ---------- */
-const MODE_NAME = { sport: 'Sport', comfort: 'Comfort', eco: 'Eco Pro', hybrid: 'Hybrid', other: 'Mode not sent' };
+const MODE_NAME = { sport: 'Sport', comfort: 'Comfort', eco: 'Eco Pro', hybrid: 'Hybrid', other: (uk() ? 'Невідомо' : 'Mode not sent') };
 const MODE_COL = { sport: '#ff5a5a', comfort: '#3ac8ff', eco: '#2fd27a', hybrid: '#c06bff', other: '#aaaaaa' };
-const gearsOf = (k) => (k.kind === 'held' ? 'held ' + k.from : k.from + ' > ' + k.to);
+const gearsOf = (k) => (k.kind === 'held' ? (uk() ? 'Зал. ' : 'held ') + k.from : k.from + ' > ' + k.to);
 
 function kickPage(cv, t, s) {
     const kicks = s.kicks || [], modes = byMode(kicks), est = kicks.some((k) => k.est);
-    G.panel(cv, t, 24, 44, 760, 468, 'How fast it kicks down when you floor it');
+    G.panel(cv, t, 24, 44, 760, 468, (uk() ? 'Час переходу на нижчу передачу' : 'How fast it kicks down when you floor it'));
     if (!kicks.length) {
-        ['No kickdown seen yet.', '',
-            'Floor it from part throttle above 15 km/h:', 'the time from the kick to the lower gear shows here,',
-            'per driving mode, and when the gearbox kept the gear.']
+        [(uk() ? 'Кікдаунів ще не було.' : 'No kickdown seen yet.'), '',
+            (uk() ? 'Кікдаун фіксується на швидкості понад 15 км/год,' : 'Floor it from part throttle above 15 km/h:'), (uk() ? 'коли педаль газу різко дотискають до упору.' : 'the time from the kick to the lower gear shows here,'),
+            (uk() ? 'Тут буде час перемикання за режимами руху.' : 'per driving mode, and when the gearbox kept the gear.')]
             .forEach((l, i) => cv.text(l, 48, 140 + i * 32, 21, i ? t.dim : t.text, { font: i ? 'label' : 'bold' }));
     } else {
         const done = modes.filter((m) => isNum(m.avgMs));
         const fast = done.slice().sort((a, b) => a.avgMs - b.avgMs);
         const line = fast.length > 1 ? MODE_NAME[fast[0].mode] + ' drops a gear in ' + fast[0].avgMs + ' ms on average, ' + MODE_NAME[fast[fast.length - 1].mode] + ' in ' + fast[fast.length - 1].avgMs + ' ms.'
             : fast.length ? MODE_NAME[fast[0].mode] + ': ' + fast[0].avgMs + ' ms from the kick to the lower gear.' : 'Every kickdown so far kept its gear.';
-        cv.text(line, 48, 126, 20, t.text, { font: 'bold' });
+        const summary = !fast.length ? 'КПП щоразу залишала поточну передачу'
+            : 'Середній час · ' + [fast[0]].concat(fast.length > 1 ? [fast[fast.length - 1]] : []).map(m => MODE_NAME[m.mode] + ' ' + m.avgMs + ' мс').join(' · ');
+        cv.text(uk() ? summary : line, 48, 126, 20, t.text, { font: 'bold' });
         const held = kicks.filter((k) => k.kind === 'held').length;
-        cv.text(kicks.length + ' kickdowns, ' + held + ' held the gear' + (est ? '. Timed from the jump in engine torque: an estimate' : ''), 48, 150, 16, est ? t.warn : t.dim);
+        cv.text(uk() ? 'Кікдаунів — ' + kicks.length + ', без зміни передачі — ' + held + (est ? '. Час оцінено за стрибком моменту' : '') : kicks.length + ' kickdowns, ' + held + ' held the gear' + (est ? '. Timed from the jump in engine torque: an estimate' : ''), 48, 150, 16, est ? t.warn : t.dim);
         // average and best per mode
         const n = modes.length, ymax = Math.max(400, Math.ceil(Math.max.apply(null, done.map((m) => m.avgMs).concat([0])) / 100) * 100 + 100);
         const c = G.chart(cv, t, 40, 166, 728, 180, { padTop: 22, xMin: 0, xMax: n, xStep: n, xFmt: () => '', yMin: 0, yMax: ymax, series: [] });
@@ -155,32 +158,34 @@ function kickPage(cv, t, s) {
                 cv.text(ms10(v), x0 + bw / 2, y0 - 6, 15, t.text, { align: 'center', font: 'num' });
             });
             cv.text(MODE_NAME[m.mode], cx, c.py + c.ph + 20, 17, t.text, { align: 'center', font: 'bold' });
-            if (m.held) cv.text(m.held + 'x held', cx, c.py + c.ph + 40, 14, t.warn, { align: 'center' });
+            if (m.held) cv.text(m.held + (uk() ? ' без зміни' : 'x held'), cx, c.py + c.ph + 40, 14, t.warn, { align: 'center' });
         });
-        cv.text('full: average   faded: топ 10 %', 768, 190, 14, t.dim, { align: 'right' });
+        cv.text((uk() ? 'Яскраві — середній час, бліді — найкращі 10 %' : 'full: average   faded: топ 10 %'), 768, 170, 14, t.dim, { align: 'right' });
         // the newest downshift as a timeline: the kick, rpm starts to rise, the lower gear
         const k = kicks.find((x) => x.kind === 'down' && isNum(x.doneMs));
         if (k) {
             const x0 = 64, w = 680, y = 448, full = Math.max(600, Math.ceil(k.doneMs / 200) * 200 + 200), X = (ms) => x0 + w * ms / full;
-            cv.text('Newest: ' + (MODE_NAME[k.mode] || '') + ', ' + gearsOf(k) + ' at ' + k.kmh + ' км/год', 48, 410, 14, t.dim, { font: 'bold', spacing: 0.3 });
+            cv.text((uk() ? 'Останній · ' : 'Newest: ') + (MODE_NAME[k.mode] || '') + ', ' + gearsOf(k) + (uk() ? ' · ' : ' at ') + k.kmh + ' км/год', 48, 410, 14, t.dim, { font: 'bold', spacing: 0.3 });
             cv.roundRect(x0, y - 6, w, 12, 6, withAlpha(t.track, 0.7));
             if (isNum(k.startMs)) cv.roundRect(x0, y - 6, X(k.startMs) - x0, 12, 6, withAlpha(t.warn, 0.7));
             cv.roundRect(isNum(k.startMs) ? X(k.startMs) : x0, y - 6, X(k.doneMs) - (isNum(k.startMs) ? X(k.startMs) : x0), 12, 6, MODE_COL[k.mode] || t.accent);
-            [[0, 'kick'], [k.startMs, 'revs start rising'], [k.doneMs, 'in gear ' + k.to + ': ' + ms10(k.doneMs) + ' мс']].forEach(([ms, l], i) => {
+            [[0, uk() ? 'Старт' : 'kick'], [k.startMs, (uk() ? 'Ріст обертів' : 'revs start rising')], [k.doneMs, (uk() ? 'Передача ' : 'in gear ') + k.to + ': ' + ms10(k.doneMs) + ' мс']].forEach(([ms, l], i) => {
                 if (!isNum(ms)) return;
                 cv.fillRect(X(ms) - 1, y - 14, 3, 28, t.text);
-                cv.text(l, X(ms), y + 34, 15, i === 2 ? t.text : t.dim, { align: i === 0 ? 'left' : i === 2 ? 'right' : 'center' });
+                cv.text(l, i === 1 ? Math.max(x0 + 110, Math.min(X(ms), x0 + w - 110)) : X(ms), y + (i === 1 ? 54 : 34), 15, i === 2 ? t.text : t.dim, { align: i === 0 ? 'left' : i === 2 ? 'right' : 'center' });
             });
         }
     }
-    G.panel(cv, t, 800, 44, 776, 468, 'Last kickdowns (' + kicks.length + ')');
+    G.panel(cv, t, 800, 44, 776, 468, (uk() ? 'Останні кікдауни (' : 'Last kickdowns (') + kicks.length + ')');
     const rows = kicks.slice(0, 8).map((k) => [when(k.at), { text: MODE_NAME[k.mode || 'other'], color: MODE_COL[k.mode || 'other'] },
         { text: gearsOf(k), color: k.kind === 'held' ? t.warn : t.text }, isNum(k.startMs) ? ms10(k.startMs) + ' мс' : '--', isNum(k.doneMs) ? ms10(k.doneMs) + ' мс' : '--',
-        k.kmh + ' км/год', isNum(k.gb) ? k.gb + ' °C' : '--']);
-    G.table(cv, t, 820, 104, 740, [{ label: 'When', w: 130 }, { label: 'Mode', w: 120, font: 'bold' }, { label: 'Gears', w: 90 }, { label: 'Revs up', w: 90, align: 'right' },
+        k.kmh + (uk() ? '' : ' км/год'), isNum(k.gb) ? k.gb + ' °C' : '--']);
+    G.table(cv, t, 820, 104, 740, uk() ? [{label:'Коли',w:124},{label:'Режим',w:102},{label:'Передачі',w:106},
+        {label:'Оберти',w:100,align:'right'},{label:'Перехід',w:108,align:'right'},
+        {label:'км/год',w:94,align:'right'},{label:'КПП',w:106,align:'right'}] : [{ label: 'When', w: 130 }, { label: 'Mode', w: 120, font: 'bold' }, { label: 'Gears', w: 90 }, { label: 'Revs up', w: 90, align: 'right' },
         { label: 'New gear', w: 100, align: 'right' }, { label: 'Speed', w: 100, align: 'right' }, { label: 'Gearbox', w: 110, align: 'right' }], rows,
     { rowH: 40, size: 18, empty: 'None yet' });
-    cv.text('Revs up: kick (torque jump) to the revs rising. New gear: kick to the lower gear engaged.', 820, 496, 15, t.dim);
+    cv.text((uk() ? 'Від кікдауну до зростання обертів і до ввімкнення нижчої передачі.' : 'Revs up: kick (torque jump) to the revs rising. New gear: kick to the lower gear engaged.'), 820, 496, 15, t.dim);
 }
 
 /* ---------- Cold vs hot ---------- */

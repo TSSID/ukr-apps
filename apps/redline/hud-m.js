@@ -39,7 +39,10 @@ function small(cv, x, y, it, P, o, base, mode, align, vsize) {
         // label at x, value right-aligned at the row's right edge (x + w); a label too long for the room the
         // value leaves (GEARBOX 120°, BOOST in kPa) is drawn smaller, down to 8 px, rather than run into it
         const w = align, lo = { font: 'bold', spacing: 1 };
-        const ls = cv.textWidth ? Theme.fitSize(cv, it.label, lab.s, w - cv.textWidth(it.value, vs, { font: 'bold' }) - 4, lo) : lab.s;
+        const room = cv.textWidth ? w - cv.textWidth(it.value, vs, { font: 'bold' }) - 4 : w;
+        if (cv.textWidth && cv.textWidth(it.label, lab.s, lo) > room) lo.spacing = 0;
+        let ls = Theme.fitSize(cv, it.label, lab.s, room, lo);
+        while (cv.textWidth && ls > 7 && cv.textWidth(it.label, ls, lo) > room) ls -= 0.5;
         cv.text(it.label, x, y, ls, lab.c, lo);
         cv.text(it.value, x + w, y + 1, vs, toneCol(it, P, base), { align: 'right', font: 'bold' });
         return;
