@@ -1,4 +1,6 @@
 'use strict';
+const locale = require('./kit/i18n');
+const uk = () => locale.getLanguage() === 'uk';
 /**
  * more.js - Service's own pages next to BMW's service items: what you follow yourself, recorded by extras.js.
  *
@@ -93,8 +95,8 @@ function create(ctx, changed) {
         r.km = entry.km; r.at = entry.at; r.history = r.history.concat([entry]).slice(-30);
         s.own[it.key] = r;
         save(s);
-        log.info('service: own ' + it.key + ' done at ' + o + ' km' + (s.demo ? ' (demo)' : ''));
-        say(it.name + ' marked done at ' + (G.isNum(o) ? OwnView.km(o) + ' km' : 'today'));
+        log.info('service: own ' + it.key + ' done at ' + o + (uk() ? ' км' : ' km') + (s.demo ? ' (demo)' : ''));
+        say((uk() ? 'Виконано: ' + locale.t(it.name) + ' · ' : it.name + ' marked done at ') + (G.isNum(o) ? OwnView.km(o) + (uk() ? ' км' : ' km') : 'today'));
         return true;
     }
 
@@ -107,7 +109,7 @@ function create(ctx, changed) {
             colour: STATE_COLOUR[x.s.state] || 0, state: x.s.state,
             way: OwnView.leftLine(x),
             date: x.it.unit === 'months' && x.done ? OwnView.day(x.done.at + x.every * MONTH)
-                : 'every ' + (x.it.unit === 'km' ? OwnView.km(x.every) + ' km' : x.every + ' months'),
+                : 'every ' + (x.it.unit === 'km' ? OwnView.km(x.every) + (uk() ? ' км' : ' km') : x.every + ' months'),
             demo: !!carDemo,
         }));
     }
@@ -125,18 +127,18 @@ function create(ctx, changed) {
                 if (!x) return [['Interval', 'off']];
                 const w = wearOf(s)(x.it, x.done);
                 return [
-                    [x.s.left > 0 || x.s.state === 'unknown' ? 'Left' : 'Overdue', x.s.state === 'unknown' ? (x.done ? 'no odometer' : 'not marked') : OwnView.leftLine(x).replace(/ (left|overdue)$/, '')],
-                    ['Every', x.it.unit === 'km' ? OwnView.km(x.every) + ' km' : x.every + ' months'],
+                    [x.s.left > 0 || x.s.state === 'unknown' ? (uk() ? 'Залишок' : 'Left') : 'Overdue', x.s.state === 'unknown' ? (x.done ? 'no odometer' : 'not marked') : OwnView.leftLine(x).replace(/ (left|overdue)$/, '')],
+                    ['Every', x.it.unit === 'km' ? OwnView.km(x.every) + (uk() ? ' км' : ' km') : x.every + ' months'],
                     ['Last done', x.done ? OwnView.day(x.done.at) : '--'],
-                    w.applies && w.enough ? ['Wear since', w.extra >= 1 ? '+' + Math.round(w.extra) + ' %' : 'normal'] : null,
+                    w.applies && w.enough ? [(uk() ? 'Знос' : 'Wear since'), w.extra >= 1 ? '+' + Math.round(w.extra) + ' %' : 'normal'] : null,
                 ];
             },
             note: () => {
-                const x = cur(), at = x && x.done && G.isNum(x.done.km) ? 'Last done at ' + OwnView.km(x.done.km) + ' km. ' : '';
-                return noteNow() || at + (armedKey() === 'own' + row.ownKey ? 'Press Confirm done to mark it done today.' : 'Mark done notes it done today, with the odometer. The car\'s own items are not touched.');
+                const x = cur(), at = x && x.done && G.isNum(x.done.km) ? (uk() ? 'Останнє ТО: ' : 'Last done at ') + OwnView.km(x.done.km) + ' km. ' : '';
+                return noteNow() || at + (armedKey() === 'own' + row.ownKey ? (uk() ? 'Підтвердьте запис за сьогодні.' : 'Press Confirm done to mark it done today.') : (uk() ? '«Виконано» зберігає дату й пробіг без скидання інтервалів BMW.' : 'Mark done notes it done today, with the odometer. The car\'s own items are not touched.'));
             },
             actions: () => [{
-                label: armedKey() === 'own' + row.ownKey ? 'Confirm done' : 'Mark done',
+                label: armedKey() === 'own' + row.ownKey ? (uk() ? 'Підтвердити' : 'Confirm done') : (uk() ? 'Виконано' : 'Mark done'),
                 color: armedKey() === 'own' + row.ownKey ? '#ef2b2d' : null,
                 run: () => { if (arm('own' + row.ownKey)) markOwn(row.ownKey, s); return null; },
             }],
@@ -150,7 +152,7 @@ function create(ctx, changed) {
         const v = VIEWS[name];
         if (!v) return;
         const w = 132 * v.length;
-        if (cv.own) G.segment(cv, t, 1566 - w, 50, w, 34, v.map((x, i) => ({ label: x[1], on: i === view[name] % v.length, key: 'view-' + name + i,
+        if (cv.own) G.segment(cv, t, 1566 - w, 50, w, 34, v.map((x, i) => ({ label: uk() && x[0] === 'milestones' ? 'Пробіг' : x[1], on: i === view[name] % v.length, key: 'view-' + name + i,
             run: () => { view[name] = i; armed = null; changed(); return null; } })));
         else cv.text(v[view[name] % v.length][1] + ' ' + (view[name] % v.length + 1) + '/' + v.length + ', details: next view',
             1552, 72, 14, t.dim, { align: 'right', font: 'bold', spacing: 0.3 });
@@ -178,8 +180,8 @@ function create(ctx, changed) {
         if (!arm('wheels')) { say('Press again: ' + set.name + ' wheels on the car today'); return; }
         s.own.wheels = Wheels.swap(s.own.wheels, set.key, s.odo(), Date.now());
         save(s);
-        log.info('service: ' + set.key + ' wheels on at ' + s.odo() + ' km' + (s.demo ? ' (demo)' : ''));
-        say(set.name + ' wheels marked on at ' + OwnView.km(s.odo()) + ' km');
+        log.info('service: ' + set.key + ' wheels on at ' + s.odo() + (uk() ? ' км' : ' km') + (s.demo ? ' (demo)' : ''));
+        say(set.name + ' wheels marked on at ' + OwnView.km(s.odo()) + (uk() ? ' км' : ' km'));
     }
     function drawBattery(cv, t, s, now) {
         const L = s.L, b = s.battery || {}, v = s.v || {};
@@ -201,31 +203,37 @@ function create(ctx, changed) {
         const g = s.garage;
         if (!g.pending) { say('No refuel waiting: it shows by itself after filling up while parked'); return; }
         const e = g.saveRefuel(settings.get('fuelBrand'), settings.get('octane'));
-        keepGarage(s); log.info('service: refuel saved ' + e.litres + ' l'); say('Saved: ' + e.litres + ' l');
+        keepGarage(s); log.info('service: refuel saved ' + e.litres + ' l'); say((uk() ? 'Збережено: ' : 'Saved: ') + e.litres + ' l');
     }
-    function dropRefuel(s) { if (!s.garage.pending) return; s.garage.dropRefuel(); keepGarage(s); say('Dropped: not a refuel'); }
+    function dropRefuel(s) { if (!s.garage.pending) return; s.garage.dropRefuel(); keepGarage(s); say((uk() ? 'Запис про заправку скасовано' : 'Dropped: not a refuel')); }
     function notePart(s) {
         const type = settings.get('partType'), odo = s.odo();
         s.garage.markPart(type, odo, Date.now()); keepGarage(s);
-        say(type + ' noted at ' + (G.isNum(odo) ? OwnView.km(odo) + ' km' : 'today'));
+        say(type + ' noted at ' + (G.isNum(odo) ? OwnView.km(odo) + (uk() ? ' км' : ' km') : 'today'));
     }
 
     function help(cv, t) {
-        G.panel(cv, t, 24, 44, 1552, 468, 'How your own pages work');
-        [
+        G.panel(cv, t, 24, 44, 1552, 468, (uk() ? 'Як це працює' : 'How your own pages work'));
+        (uk() ? [
+            ['Власні інтервали та рекомендації BMW', 'Задайте пробіг або строк у налаштуваннях. Нуль вимикає інтервал. Після першої позначки робота з’явиться в розділі «Сервіс».'],
+            ['Як записати обслуговування', (cv.own ? 'Відкрийте картку, натисніть «Виконано» й підтвердьте.' : 'Виберіть роботу й двічі натисніть кнопку скидання сервісу.') + ' Збережуться дата й пробіг. Інтервали BMW не зміняться.'],
+            ['Як оцінюється знос', 'Враховуємо короткі поїздки без прогріву, затори, гарячу оливу, різке гальмування й навантаження. Це оцінка програми, а не дані BMW.'],
+            ['Колеса й акумулятор 12 В', 'Позначте комплект коліс для обліку пробігу та нагадування про болти. На вкладці АКБ видно напругу після стоянки, під час запуску й у русі.'],
+            ['Гараж', 'Програма помічає заправку на стоянці. Збережіть її одним натисканням. У журналі також є дати заміни деталей, догляду й кожних 10 000 км.']
+        ] : [
             ['Your own intervals, next to BMW\'s.', 'Set them in Settings (engine oil every 7 000 km, brake fluid every 24 months; 0 is off). Once one is marked done it is also on the Service page, named "(own)".'],
             ['Mark what was done.', (cv.own ? 'Tap the card, then Mark done and Confirm done.' : 'On Intervals: Next item picks it, Reset service twice marks it done (the car\'s items are not reset).') + ' Saved with today\'s date and odometer.'],
             ['How hard the driving was.', 'Every drive is counted in the background: short cold trips, stop and go, hot oil, hard braking, high load. Driving shows the extra wear: an estimate, not BMW data.'],
             ['Wheels and the 12 V battery.', 'Mark the set that goes on, for km per set and the bolts reminder. With the Battery page open the 12 V voltage is read: resting, starting and charging.'],
             ['The garage.', 'A refuel is seen by itself (the tank level rising while parked) and saved with one tap. Parts and care from Settings, and every 10 000 km, keep their dates.'],
-        ].forEach((r, i) => {
+        ]).forEach((r, i) => {
             const yy = 124 + i * 72;
             cv.circle(70, yy - 8, 20, withAlpha(t.accent, 0.3));
             cv.text(String(i + 1), 70, yy, 22, t.text, { align: 'center', font: 'bold' });
             cv.text(r[0], 108, yy, 23, t.text, { font: 'bold' });
             cv.text(r[1], 108, yy + 30, 17, t.dim);
         });
-        cv.text('Read only: the odometer, tank, speed and engine signals the car sends anyway, and the 12 V voltage by UDS while the Battery page shows. Nothing is written to the car.', 48, 496, 16, t.dim);
+        cv.text(uk() ? 'Лише читання. Програма отримує пробіг, рівень пального, швидкість і дані двигуна. Напругу 12 В зчитує на вкладці АКБ. Записів в авто не робить.' : 'Read only: the odometer, tank, speed and engine signals the car sends anyway, and the 12 V voltage by UDS while the Battery page shows. Nothing is written to the car.', 48, 496, 16, t.dim);
     }
 
     function draw(cv, t, name) {

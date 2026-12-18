@@ -1,4 +1,6 @@
 'use strict';
+const locale = require('./kit/i18n');
+const uk = () => locale.getLanguage() === 'uk';
 /**
  * garage_view.js - Service's Garage tab, three views:
  *
@@ -22,7 +24,7 @@ const isNum = G.isNum;
 const two = (n) => (n < 10 ? '0' : '') + n;
 const date = (ms) => { const d = new Date(ms); return d.getDate() + '.' + two(d.getMonth() + 1) + '.' + d.getFullYear(); };
 const sp = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const ago = (ms, now) => { const d = Math.round((now - ms) / DAY); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 60 ? d + ' days ago' : Math.round(d / 30) + ' months ago'; };
+const ago = (ms, now) => { const d = Math.round((now - ms) / DAY); if (uk()) return d <= 0 ? 'сьогодні' : d === 1 ? 'учора' : d < 60 ? d + ' дн. тому' : Math.round(d / 30) + ' міс. тому'; return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 60 ? d + ' days ago' : Math.round(d / 30) + ' months ago'; };
 const brandName = (spec, b) => { const st = (spec.settings || []).find((x) => x.key === 'fuelBrand'), o = st && st.options.find((x) => x[0] === b); return o ? o[1] : b || 'Not noted'; };
 
 const lines = (cv, t, list, x, y, gap) => list.forEach((l, i) => cv.text(l, x, y + i * gap, i ? 18 : 20, i ? t.dim : t.text, { font: i ? 'label' : 'bold' }));
@@ -31,31 +33,39 @@ const lines = (cv, t, list, x, y, gap) => list.forEach((l, i) => cv.text(l, x, y
 function fuel(cv, t, s) {
     const g = s.g, l = s.live, now = s.now;
     G.panel(cv, t, 24, 44, 560, 468, 'Tank now');
-    G.readout(cv, t, 48, 96, { label: 'in the tank', value: l.tank, unit: 'l', size: 56, labelSize: 14 });
+    G.readout(cv, t, 48, 96, { label: 'in the tank', value: l.tank, unit: uk() ? 'л' : 'l', size: 56, labelSize: 14 });
     G.readout(cv, t, 300, 96, { label: 'range', value: l.range, unit: 'km', size: 56, labelSize: 14 });
     const p = g.pending;
     if (p) {
         cv.roundRect(44, 200, 520, 186, 12, withAlpha(GO, 0.12));
         cv.strokeRoundRect(44, 200, 520, 186, 12, 2, withAlpha(GO, 0.8));
-        cv.text('Refuel seen', 64, 230, 15, GO, { font: 'bold', spacing: 0.3 });
-        cv.text('+' + p.litres + ' l', 64, 284, 48, t.text, { font: 'num' });
-        cv.text(p.before + ' l > ' + p.after + ' l, ' + ago(p.at, now) + (isNum(p.km) ? ', at ' + sp(p.km) + ' km' : ''), 220, 274, 17, t.dim);
+        cv.text((uk() ? 'Виявлено заправку' : 'Refuel seen'), 64, 230, 15, GO, { font: 'bold', spacing: 0.3 });
+        cv.text('+' + p.litres + (uk() ? ' л' : ' l'), 64, 284, 48, t.text, { font: 'num' });
+        cv.text(p.before + (uk() ? ' л → ' : ' l > ') + p.after + (uk() ? ' л, ' : ' l, ') + ago(p.at, now) + (isNum(p.km) ? (uk() ? ', ' : ', at ') + sp(p.km) + (uk() ? ' км' : ' km') : ''), 220, 274, 17, t.dim);
+        if (uk()) {
+            const details = [s.brand && s.brand !== 'none' ? brandName(s.spec, s.brand) : '', s.octane > 0 ? 'ОЧ ' + s.octane : ''].filter(Boolean);
+            const caption = details.length ? 'Заправка: ' + details.join(' · ') : 'АЗС і октанове число — у налаштуваннях';
+            let size = 17;
+            while (size > 13 && cv.textWidth(caption, size, { font: 'bold' }) > 480) size--;
+            cv.text(caption, 64, 318, size, t.text, { font: 'bold' });
+        } else {
         cv.text('Saved as ' + [s.brand && s.brand !== 'none' ? brandName(s.spec, s.brand) : '', s.octane > 0 ? s.octane + ' octane' : ''].filter(Boolean).concat(['refuel']).join(' ')
             + ' (station and octane: Settings)', 64, 318, 17, t.text, { font: 'bold' });
+        }
         if (cv.own && s.act) {
-            G.button(cv, t, 64, 334, 230, 44, 'Save refuel', s.act.save, { primary: true, key: 'gl-save' });
-            G.button(cv, t, 310, 334, 230, 44, 'Not a refuel', s.act.drop, { confirm: true, key: 'gl-drop' });
+            G.button(cv, t, 64, 334, 230, 44, (uk() ? 'Зберегти' : 'Save refuel'), s.act.save, { primary: true, key: 'gl-save' });
+            G.button(cv, t, 310, 334, 230, 44, (uk() ? 'Не заправка' : 'Not a refuel'), s.act.drop, { confirm: true, key: 'gl-drop' });
         } else cv.text(s.armed === 'drop' ? 'Press Next item again: it was not a refuel' : 'Reset service saves it. Next item twice: it was not a refuel.', 64, 356, 16, s.armed === 'drop' ? t.warn : t.dim);
-    } else lines(cv, t, ['No refuel waiting.', 'After filling up while parked it shows here', 'by itself; one tap saves it.'], 48, 240, 30);
+    } else lines(cv, t, [(uk() ? 'Нових заправок немає.' : 'No refuel waiting.'), (uk() ? 'Після заправки на стоянці тут з’явиться запис.' : 'After filling up while parked it shows here'), (uk() ? 'Щоб зберегти його, натисніть «Зберегти».' : 'by itself; one tap saves it.')], 48, 240, 30);
     const last = g.fuel[g.fuel.length - 1];
-    cv.text(g.fuel.length + ' refuels saved' + (last ? ', the last ' + ago(last.at, now) : ''), 48, 494, 16, t.dim);
+    cv.text((uk() ? 'Заправок: ' + g.fuel.length : g.fuel.length + ' refuels saved') + (last ? (uk() ? ', остання — ' : ', the last ') + ago(last.at, now) : ''), 48, 494, 16, t.dim);
 
     const rows = consumption(g.fuel), shown = rows.filter((r) => isNum(r.perHundred)).slice(-12), brands = byBrand(rows);
-    G.panel(cv, t, 600, 44, 976, 468, 'Consumption per tank');
-    if (!shown.length) { lines(cv, t, ['Two refuels are needed for the first number.', 'Each tank: litres put in against the km since the refuel before.'], 624, 140, 32); return; }
+    G.panel(cv, t, 600, 44, 976, 468, (uk() ? 'Витрата за бак' : 'Consumption per tank'));
+    if (!shown.length) { lines(cv, t, [(uk() ? 'Для розрахунку потрібні дві заправки.' : 'Two refuels are needed for the first number.'), (uk() ? 'Враховуємо обсяг заправки й пробіг від попередньої.' : 'Each tank: litres put in against the km since the refuel before.')], 624, 140, 32); return; }
     const top = Math.max(10, Math.ceil(Math.max.apply(null, shown.map((r) => r.perHundred)) + 1));
     const c = G.chart(cv, t, 616, 100, 600, 300, { padTop: 22, xMin: 0, xMax: shown.length, xStep: shown.length, xFmt: () => '', yMin: 0, yMax: top, yStep: 2, series: [] });
-    cv.text('l/100 km', c.px - 8, c.py - 12, 14, t.dim, { align: 'right', font: 'bold' });
+    cv.text(uk() ? 'л/100 км' : 'l/100 km', c.px, c.py - 12, 14, t.dim, { align: 'left', font: 'bold' });
     const slot = c.pw / shown.length, bw = Math.min(30, slot * 0.6), mean = shown.reduce((a, r) => a + r.perHundred, 0) / shown.length;
     shown.forEach((r, i) => {
         const x = c.px + slot * (i + 0.5) - bw / 2, y = c.Y(r.perHundred);
@@ -64,8 +74,8 @@ function fuel(cv, t, s) {
         cv.text(new Date(r.at).getDate() + '.' + (new Date(r.at).getMonth() + 1) + '.', x + bw / 2, c.py + c.ph + 18, 12, t.dim, { align: 'center' });
     });
     cv.fillRect(c.px, Math.round(c.Y(mean)), c.pw, 2, withAlpha(t.text, 0.6));
-    cv.text('white line: average ' + mean.toFixed(1) + ' l/100 km', c.px + c.pw, 92, 15, t.text, { align: 'right' });
-    cv.text('Per station', 1240, 112, 14, t.dim, { font: 'bold', spacing: 0.3 });
+    cv.text((uk() ? 'Біла лінія — середня витрата ' : 'white line: average ') + mean.toFixed(1) + (uk() ? ' л/100 км' : ' l/100 km'), c.px + c.pw, 92, 15, t.text, { align: 'right' });
+    cv.text((uk() ? 'За АЗС' : 'Per station'), 1240, 112, 14, t.dim, { font: 'bold', spacing: 0.3 });
     const bmax = Math.max.apply(null, brands.map((b) => b.avg));
     brands.slice(0, 6).forEach((b, i) => {
         const y = 128 + i * 52, w = Math.max(8, 200 * b.avg / bmax);
@@ -73,7 +83,7 @@ function fuel(cv, t, s) {
         cv.roundRect(1240, y + 24, w, 14, 4, BRAND_COL[b.brand] || BRAND_COL.other);
         cv.text(b.avg.toFixed(1) + ' (' + b.n + ')', 1248 + w, y + 36, 14, t.text);
     });
-    if (brands.length > 1) cv.text(brandName(s.spec, brands[0].brand) + ': ' + (brands[brands.length - 1].avg - brands[0].avg).toFixed(1) + ' l/100 km less than ' + brandName(s.spec, brands[brands.length - 1].brand), 1240, 148 + Math.min(6, brands.length) * 52, 15, GO);
+    if (brands.length > 1) cv.text(uk() ? 'Різниця: ' + (brands[brands.length - 1].avg - brands[0].avg).toFixed(1) + ' л/100 км' : brandName(s.spec, brands[0].brand) + ': ' + (brands[brands.length - 1].avg - brands[0].avg).toFixed(1) + ' l/100 km less than ' + brandName(s.spec, brands[brands.length - 1].brand), 1240, 148 + Math.min(6, brands.length) * 52, 15, GO);
     cv.text('Litres put in against the km since the refuel before: right when you fill up the same way each time.', 624, 494, 15, t.dim);
 }
 
@@ -96,17 +106,17 @@ function parts(cv, t, s) {
             cv.circle(x, y, 8, c);
             cv.text(p.type, x, ty, 15, t.text, { align: 'center', font: 'bold' });
         });
-        cv.text(sp(lo) + ' km', x0, y + 28, 14, t.dim);
-        cv.text(sp(hi) + ' km', x1, y + 28, 14, t.dim, { align: 'right' });
+        cv.text(sp(lo) + (uk() ? ' км' : ' km'), x0, y + 28, 14, t.dim);
+        cv.text(sp(hi) + (uk() ? ' км' : ' km'), x1, y + 28, 14, t.dim, { align: 'right' });
         if (isNum(odo)) { cv.fillRect(X(odo) - 1, y - 16, 3, 32, t.text); cv.text('now', X(odo), y + 28, 14, t.text, { align: 'center', font: 'bold' }); }
     }
     G.panel(cv, t, 24, 280, 1100, 232, 'Latest');
-    const rows = list.slice(-4).reverse().map((p) => [date(p.at), p.type, isNum(p.km) ? sp(p.km) + ' km' : '--', isNum(p.km) && isNum(odo) ? sp(odo - p.km) + ' km ago' : ago(p.at, s.now)]);
+    const rows = list.slice(-4).reverse().map((p) => [date(p.at), p.type, isNum(p.km) ? sp(p.km) + (uk() ? ' км' : ' km') : '--', isNum(p.km) && isNum(odo) ? sp(odo - p.km) + ' km ago' : ago(p.at, s.now)]);
     G.table(cv, t, 48, 330, 1060, [{ label: 'Date', w: 200 }, { label: 'Part', w: 400, font: 'bold' }, { label: 'Odometer', w: 220, align: 'right' }, { label: 'Since', w: 240, align: 'right' }], rows, { rowH: 38, size: 19, empty: 'None yet' });
     G.panel(cv, t, 1140, 280, 436, 232, 'Note a part or care');
     cv.text(s.partType, 1164, 360, 26, t.text, { font: 'bold' });
     cv.text('chosen in Settings > Noted in Garage', 1164, 388, 15, t.dim);
-    cv.text('done today' + (isNum(odo) ? ' at ' + sp(odo) + ' km' : ''), 1164, 418, 17, t.text);
+    cv.text('done today' + (isNum(odo) ? ' at ' + sp(odo) + (uk() ? ' км' : ' km') : ''), 1164, 418, 17, t.text);
     if (cv.own && s.act) G.button(cv, t, 1164, 436, 388, 48, 'Note it', s.act.part, { confirm: true, primary: true, key: 'gl-part' });
     else cv.text(s.armed === 'part' ? 'Press Reset service again to note it' : 'Reset service twice: note it', 1164, 470, 17, s.armed === 'part' ? t.warn : t.dim);
 }
@@ -114,7 +124,7 @@ function parts(cv, t, s) {
 /* ---------- Milestones ---------- */
 function milestones(cv, t, s) {
     const g = s.g, odo = s.live.odo, ms = g.milestones.slice().sort((a, b) => a.km - b.km), r = milestoneRate(ms, odo, s.now);
-    G.panel(cv, t, 24, 44, 1552, 270, 'Every ' + sp(STEP_KM) + ' km');
+    G.panel(cv, t, 24, 44, 1552, 270, 'Every ' + sp(STEP_KM) + (uk() ? ' км' : ' km'));
     G.readout(cv, t, 48, 96, { label: 'odometer', value: odo, text: isNum(odo) ? sp(odo) : null, unit: 'km', size: 44, labelSize: 14 });
     G.readout(cv, t, 420, 96, { label: 'pace', value: r.perDay, decimals: 0, unit: 'km a day', size: 44, labelSize: 14 });
     cv.text(r.nextAt ? sp(r.nextKm) + ' km around ' + date(r.nextAt) : isNum(r.nextKm) ? sp(r.nextKm) + ' km next' : 'waiting for the odometer', 800, 140, 22, t.text, { font: 'bold' });
@@ -130,7 +140,7 @@ function milestones(cv, t, s) {
     G.panel(cv, t, 24, 330, 1552, 182, 'Passed');
     const rows = ms.slice(-3).reverse().map((m, i, a) => {
         const prev = ms[ms.indexOf(m) - 1], days = prev ? Math.round((m.at - prev.at) / DAY) : null;
-        return [sp(m.km) + ' km', date(m.at), ago(m.at, s.now), isNum(days) && days > 0 ? days + ' days, ' + Math.round(STEP_KM / days) + ' km a day' : '--'];
+        return [sp(m.km) + (uk() ? ' км' : ' km'), date(m.at), ago(m.at, s.now), isNum(days) && days > 0 ? days + ' days, ' + Math.round(STEP_KM / days) + ' km a day' : '--'];
     });
     G.table(cv, t, 48, 378, 1500, [{ label: 'Milestone', w: 300, font: 'bold' }, { label: 'Date', w: 300 }, { label: 'When', w: 300 },
         { label: 'Since the one before', w: 600, align: 'right' }], rows, { rowH: 36, size: 18, empty: 'None yet: noted as the odometer passes them' });

@@ -705,10 +705,16 @@ mgu.run({
         function drawEngine(cv, t) {
             if (engine.kind === 'diesel' && !useDemo()) return drawDiesel(cv, t);
             const v = useDemo() ? ENGINE_DEMO : engine.values;
-            const num = (x, dec, unit) => (G.isNum(x) ? G.fmt(x, dec) + (unit ? ' ' + unit : '') : '--');
-            const km = (x) => (G.isNum(x) ? Math.round(x).toLocaleString('en-US').replace(/,/g, ' ') + ' km' : '--');
+            const num = (x, dec, unit) => (G.isNum(x) ? G.fmt(x, dec) + (unit ? ' ' + (getLanguage() === 'uk' ? ({h:'год',g:'г'})[unit] || unit : unit) : '') : '--');
+            const km = (x) => (G.isNum(x) ? Math.round(x).toLocaleString('en-US').replace(/,/g, ' ') + (getLanguage() === 'uk' ? ' км' : ' km') : '--');
             const row = (x, w, y, label, value, col) => {
-                cv.text(label, x, y, 22, t.dim, { font: 'bold', spacing: 0.3 });
+                const names = { 'Life by engine hours': 'Ресурс за мотогодинами', 'Life by fuel used': 'Ресурс за пальним', 'Engine hours on it': 'Мотогодини оливи', 'Distance on it': 'Пробіг на оливі', 'Spark plugs: left': 'Свічки: залишок', 'Spark plugs: driven': 'Свічки: пробіг' };
+                const caption = getLanguage() === 'uk' && names[label] || label;
+                const opts = { font: 'bold', spacing: 0.3 };
+                const room = w - cv.textWidth(value, 28, { font: 'bold' }) - 18;
+                let size = 22;
+                while (size > 15 && cv.textWidth(caption, size, opts) > room) size--;
+                cv.text(caption, x, y, size, t.dim, opts);
                 cv.text(value, x + w, y, 28, col || (value === '--' ? t.dim : t.text), { font: 'bold', align: 'right' });
             };
             const life = (p) => (!G.isNum(p) ? null : p < 10 ? t.crit : p < 25 ? t.warn : null);
@@ -738,7 +744,13 @@ mgu.run({
             const num = (x, dec, unit) => (G.isNum(x) ? G.fmt(x, dec) + (unit ? ' ' + unit : '') : '--');
             const km = (x) => (G.isNum(x) ? Math.round(x).toLocaleString('en-US').replace(/,/g, ' ') + ' km' : '--');
             const row = (x, w, y, label, value, col) => {
-                cv.text(label, x, y, 22, t.dim, { font: 'bold', spacing: 0.3 });
+                const names = { 'Life by engine hours': 'Ресурс за мотогодинами', 'Life by fuel used': 'Ресурс за пальним', 'Engine hours on it': 'Мотогодини оливи', 'Distance on it': 'Пробіг на оливі', 'Spark plugs: left': 'Свічки: залишок', 'Spark plugs: driven': 'Свічки: пробіг' };
+                const caption = getLanguage() === 'uk' && names[label] || label;
+                const opts = { font: 'bold', spacing: 0.3 };
+                const room = w - cv.textWidth(value, 28, { font: 'bold' }) - 18;
+                let size = 22;
+                while (size > 15 && cv.textWidth(caption, size, opts) > room) size--;
+                cv.text(caption, x, y, size, t.dim, opts);
                 cv.text(value, x + w, y, 28, col || (value === '--' ? t.dim : t.text), { font: 'bold', align: 'right' });
             };
             const ex = G.pageBottom(cv) - G.BOTTOM, step = 70 + Math.round(ex / 4);

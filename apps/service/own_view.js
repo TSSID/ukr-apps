@@ -1,4 +1,6 @@
 'use strict';
+const locale = require('./kit/i18n');
+const uk = () => locale.getLanguage() === 'uk';
 /**
  * own_view.js - Service's "My intervals" tab, three views (taken from Service Intervals):
  *
@@ -20,7 +22,7 @@ const GO = '#2fd27a', DAY = 86400000;
 const two = (n) => (n < 10 ? '0' : '') + n;
 const day = (ms) => { const d = new Date(ms); return two(d.getDate()) + '.' + two(d.getMonth() + 1) + '.' + d.getFullYear(); };
 const km = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const WORD = { due: 'Due', soon: 'Soon', ok: 'Fine', unknown: 'Not marked' };
+const WORD = uk() ? { due: 'Пора', soon: 'Скоро', ok: 'Норма', unknown: 'Без дати' } : { due: 'Due', soon: 'Soon', ok: 'Fine', unknown: 'Not marked' };
 
 /** An item's record: { km, at, history: [{ km, at }] } (an older file held only { km, at }). */
 function record(store, key) {
@@ -31,18 +33,18 @@ function record(store, key) {
 }
 const colOf = (t, s) => (s.state === 'due' ? t.crit : s.state === 'soon' ? t.warn : s.state === 'ok' ? GO : t.dim);
 const leftText = (x) => (x.it.unit === 'km' ? km(Math.abs(x.s.left)) : String(Math.abs(x.s.left)));
-const leftUnit = (x) => (x.it.unit === 'km' ? 'km' : 'days');
+const leftUnit = (x) => (x.it.unit === 'km' ? 'km' : (uk() ? 'дн.' : 'days'));
 /** One line for an item: "4 200 km left", "12 days overdue", "not marked yet". */
 function leftLine(x) {
-    if (x.s.state === 'unknown') return x.done ? 'needs the odometer' : 'not marked yet';
-    return leftText(x) + ' ' + leftUnit(x) + (x.s.left > 0 ? ' left' : ' overdue');
+    if (x.s.state === 'unknown') return x.done ? (uk() ? 'Немає пробігу' : 'needs the odometer') : (uk() ? 'Без позначки' : 'not marked yet');
+    return leftText(x) + ' ' + leftUnit(x) + (x.s.left > 0 ? ' left' : (uk() ? ' прострочення' : ' overdue'));
 }
 
 function overview(cv, t, s) {
     const l = s.l, o = s.odo;
     const p = G.panel(cv, t, 24, 44, 1552, 84, null);
     cv.text('Odometer', 48, 78, 15, t.dim, { font: 'bold', spacing: 0.3 });
-    cv.text(G.isNum(o) ? km(o) + ' km' : 'waiting for the car', 48, 112, 30, G.isNum(o) ? t.text : t.dim, { font: 'num' });
+    cv.text(G.isNum(o) ? km(o) + (uk() ? ' км' : ' km') : 'waiting for the car', 48, 112, 30, G.isNum(o) ? t.text : t.dim, { font: 'num' });
     const n = { due: 0, soon: 0, ok: 0, unknown: 0 };
     l.forEach((x) => { n[x.s.state] = (n[x.s.state] || 0) + 1; });
     let px = 330;
@@ -52,13 +54,22 @@ function overview(cv, t, s) {
         px += 166;
     });
     const next = l.filter((x) => G.isNum(x.s.left)).sort((a, b) => (a.s.frac > b.s.frac ? -1 : 1))[0];
-    const right = s.note ? s.note : next ? 'Next: ' + next.it.name + (next.s.left > 0 ? ' in ' + leftText(next) + ' ' + leftUnit(next) : ', ' + leftText(next) + ' ' + leftUnit(next) + ' overdue') : 'Mark what was done with Mark done';
-    cv.text(right, p.x + p.w - 24, 112, s.note ? 19 : 22, s.note ? t.warn : t.text, { align: 'right', font: 'bold' });
-    if (!l.length) { G.panel(cv, t, 24, 140, 1552, 372, null); cv.text('No interval set: choose them in Settings', 48, 200, 26, t.dim); return; }
+    const right = s.note ? s.note : next ? (uk() ? 'Далі: ' : 'Next: ') + next.it.name + (next.s.left > 0 ? (uk() ? ' через ' : ' in ') + leftText(next) + ' ' + leftUnit(next) : ', ' + leftText(next) + ' ' + leftUnit(next) + (uk() ? ' прострочення' : ' overdue')) : (uk() ? 'Позначте виконані роботи' : 'Mark what was done with Mark done');
+    let rightSize = s.note ? 19 : 22;
+    while (rightSize > 13 && cv.textWidth(right, rightSize, { font: 'bold' }) > 1540 - px) rightSize--;
+    cv.text(right, p.x + p.w - 24, 112, rightSize, s.note ? t.warn : t.text, { align: 'right', font: 'bold' });
+    if (!l.length) { G.panel(cv, t, 24, 140, 1552, 372, null); cv.text((uk() ? 'Задайте інтервали в налаштуваннях' : 'No interval set: choose them in Settings'), 48, 200, 26, t.dim); return; }
     const cols = 4, gap = 12, cw = (1552 - gap * (cols - 1)) / cols, rows = Math.ceil(l.length / cols), ch = Math.floor((372 - gap * (rows - 1)) / rows);
     l.forEach((x, i) => {
         const cx = 24 + (i % cols) * (cw + gap), cy = 140 + Math.floor(i / cols) * (ch + gap), c = colOf(t, x.s);
-        G.panel(cv, t, cx, cy, cw, ch, x.it.name);
+        const short = { oil: 'Моторна олива', plugs: 'Свічки', gearbox: 'Олива КПП', padsFront: 'Колодки спереду', padsRear: 'Колодки ззаду', airFilter: 'Фільтр повітря', cabinFilter: 'Фільтр салону', brakeFluid: 'Гальмівна рідина' };
+        G.panel(cv, t, cx, cy, cw, ch, uk() ? null : x.it.name);
+        if (uk()) {
+            const title = short[x.it.key] || x.it.name, opts = { font: 'bold' };
+            let size = 23;
+            while (size > 16 && cv.textWidth(title, size, opts) > cw - 160) size--;
+            cv.text(title, cx + 20, cy + 35, size, t.text, opts);
+        }
         if (i === s.sel) cv.strokeRoundRect(cx, cy, cw, ch, 14, s.armed ? 4 : 3, s.armed ? t.warn : t.accent);
         if (cv.own && s.act) cv.target(cx, cy, cw, ch, () => s.act.pick(i), 'own-card-' + x.it.key, 14);
         const r = Math.min(48, ch * 0.28), rx2 = cx + 22 + r, ry = cy + ch * 0.56;
@@ -67,21 +78,21 @@ function overview(cv, t, s) {
         cv.text(G.isNum(x.s.frac) ? Math.round(Math.min(x.s.frac, 9.99) * 100) + '%' : '--', rx2, ry + 8, 22, c, { align: 'center', font: 'bold' });
         const tx = rx2 + r + 22;
         if (x.s.state === 'unknown') {
-            cv.text(x.done ? 'needs the odometer' : 'not marked yet', tx, ry - 6, 22, t.dim, { font: 'bold' });
-            cv.text(x.done ? '' : (cv.own ? 'tap it, Mark done' : 'pick it, Reset service'), tx, ry + 22, 17, t.dim);
+            cv.text(x.done ? (uk() ? 'Немає пробігу' : 'needs the odometer') : (uk() ? 'Без позначки' : 'not marked yet'), tx, ry - 6, 22, t.dim, { font: 'bold' });
+            cv.text(x.done ? '' : (cv.own ? (uk() ? 'Натисніть «Виконано»' : 'tap it, Mark done') : 'pick it, Reset service'), tx, ry + 22, 17, t.dim);
         } else {
-            G.readout(cv, t, tx, ry - r - 6, { label: x.s.left > 0 ? 'Left' : 'Overdue', text: leftText(x), unit: leftUnit(x), size: 40, labelSize: 14, color: c });
+            G.readout(cv, t, tx, ry - r - 6, { label: x.s.left > 0 ? (uk() ? 'Залишок' : 'Left') : (uk() ? 'Прострочено' : 'Overdue'), text: leftText(x), unit: leftUnit(x), size: 40, labelSize: 14, color: c });
         }
-        cv.text('every ' + (x.it.unit === 'km' ? km(x.every) + ' km' : x.every + ' months'), cx + 22, cy + ch - 18, 16, t.dim);
+        cv.text((uk() ? 'Кожні ' : 'every ') + (x.it.unit === 'km' ? km(x.every) + (uk() ? ' км' : ' km') : x.every + (uk() ? ' міс.' : ' months')), cx + 22, cy + ch - 18, 16, t.dim);
         // the chosen card has Mark done (where the kit runs the screen) in place of its last date
-        if (cv.own && s.act && i === s.sel) G.button(cv, t, cx + cw - 156, cy + ch - 62, 140, 42, 'Mark done', s.act.done, { confirm: true, primary: true, key: 'own-done-' + x.it.key });
-        else cv.text(x.done ? 'last ' + day(x.done.at) : '', cx + cw - 20, cy + ch - 18, 16, t.dim, { align: 'right' });
+        if (cv.own && s.act && i === s.sel) G.button(cv, t, cx + cw - 166, cy + ch - 62, 150, 42, (uk() ? 'Виконано' : 'Mark done'), s.act.done, { confirm: true, primary: true, key: 'own-done-' + x.it.key });
+        else cv.text(x.done ? (uk() ? 'ТО: ' : 'last ') + day(x.done.at) : '', cx + cw - 20, cy + ch - 18, 16, t.dim, { align: 'right' });
         G.pill(cv, t, cx + cw - 128, cy + 12, 110, 26, WORD[x.s.state] || '', { color: c, size: 13 });
         // the wear chip: how much harder the driving since the last service was than the km say (an estimate)
         const w = s.wearOf(x.it, x.done);
         if (w.applies && w.enough && x.s.state !== 'unknown') {
             const wc = w.extra >= 20 ? t.warn : w.extra >= 5 ? t.accent : GO;
-            G.pill(cv, t, cx + cw - 128, cy + 44, 110, 22, w.extra >= 1 ? 'Wear +' + Math.round(w.extra) + '%' : 'Wear normal', { color: wc, size: 11, spacing: 0.3, filled: 0.15 });
+            G.pill(cv, t, cx + cw - 128, cy + 44, 110, 22, w.extra >= 1 ? (uk() ? 'Знос +' : 'Wear +') + Math.round(w.extra) + '%' : (uk() ? 'Знос у нормі' : 'Wear normal'), { color: wc, size: 11, spacing: 0.3, filled: 0.15 });
         }
     });
 }
@@ -92,7 +103,7 @@ function history(cv, t, s) {
     all.sort((a, b) => b.h.at - a.h.at);
     G.panel(cv, t, 24, 44, 640, 468, 'Every service marked (' + all.length + ')');
     G.table(cv, t, 48, 92, 592, [{ label: 'Date', w: 170 }, { label: 'Item', w: 260 }, { label: 'Odometer', w: 162, align: 'right' }],
-        all.slice(0, 9).map((x) => [day(x.h.at), { text: x.it.name, color: x.it === (l[s.sel] && l[s.sel].it) ? 'accent' : null }, G.isNum(x.h.km) ? km(x.h.km) + ' km' : '']),
+        all.slice(0, 9).map((x) => [day(x.h.at), { text: x.it.name, color: x.it === (l[s.sel] && l[s.sel].it) ? 'accent' : null }, G.isNum(x.h.km) ? km(x.h.km) + (uk() ? ' км' : ' km') : '']),
         { rowH: 40, size: 20, empty: 'Nothing marked yet: Mark done' });
     const x = l[s.sel], it = x && x.it, r = it && record(s.store, it.key), hist = r ? r.history : [];
     G.panel(cv, t, 680, 44, 896, 468, it ? it.name + ': between services' : 'Between services');

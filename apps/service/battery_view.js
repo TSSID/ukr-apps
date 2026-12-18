@@ -1,4 +1,6 @@
 'use strict';
+const locale = require('./kit/i18n');
+const uk = () => locale.getLanguage() === 'uk';
 /**
  * battery_view.js - Service's Battery tab, two views (the voltage is read while this page shows, battery_read.js):
  *
@@ -39,7 +41,7 @@ function tile(cv, t, x, y, w, h, title, key, v, sub) {
     G.panel(cv, t, x, y, w, h, title);
     cv.text(V(v), x + 22, y + 116, 62, isNum(v) ? c : t.dim, { font: 'num' });
     cv.text('V', x + 26 + cv.textWidth(V(v), 62, { font: 'num' }), y + 116, 26, t.dim);
-    if (b) G.pill(cv, t, x + w - 150, y + 66, 130, 32, b[2], { color: c, size: 16 });
+    if (b) G.pill(cv, t, x + w - 150, y + 66, 130, 32, uk() ? ({ Low: 'Низька', Weak: 'Знижена', Good: 'Норма', Resting: 'Спокій', Charging: 'Заряджання', High: 'Висока' })[b[2]] : b[2], { color: c, size: 16 });
     const bx = x + 22, bw = w - 44, by = y + 140, X = (q) => bx + (G.clamp(q, sc.min, sc.max) - sc.min) / (sc.max - sc.min) * bw;
     sc.bands.forEach((z) => cv.roundRect(X(z[0]), by, X(z[1]) - X(z[0]) - 2, 14, 4, withAlpha(colorOf(t, z[3]), 0.35)));
     sc.bands.forEach((z, i) => { if (i) cv.text(z[0].toFixed(1), X(z[0]), by + 34, 14, t.dim, { align: 'center' }); });
@@ -48,40 +50,45 @@ function tile(cv, t, x, y, w, h, title, key, v, sub) {
         cv.fillRect(Math.round(mx) - 2, by - 8, 5, 30, t.text);
         cv.circle(mx, by - 10, 6, t.text);
     }
-    cv.text(b ? sc.say[b[2]] : 'Not read yet', x + 22, y + h - 20, 17, b ? t.text : t.dim);
+    const notes = {
+        rest: { Low: 'Низька напруга. Зарядіть або перевірте АКБ.', Weak: 'Після стоянки напруга дещо знижена.', Good: 'Під час стоянки АКБ добре тримає заряд.' },
+        crank: { Low: 'Різке падіння напруги. Можливий вплив холоду.', Weak: 'Помітне падіння напруги під час запуску.', Good: 'Запуск без різкого падіння напруги.' },
+        run: { Low: 'Немає заряджання. Перевірте генератор.', Resting: 'У русі BMW може призупиняти заряджання.', Charging: 'Генератор заряджає АКБ.', High: 'Зависока напруга. Перевірте заряджання.' }
+    };
+    cv.text(b ? (uk() ? notes[key][b[2]] : sc.say[b[2].toUpperCase()]) : (uk() ? 'Ще немає даних' : 'Not read yet'), x + 22, y + h - 20, 17, b ? t.text : t.dim);
     if (sub) cv.text(sub, x + w - 22, y + 50, 14, t.dim, { align: 'right' });
 }
 
 function today(cv, t, s) {
     const live = s.live, c = s.cur || {}, last = s.entries[s.entries.length - 1];
     const p = G.panel(cv, t, 24, 44, 1552, 84, null);
-    const PH = { rest: 'Engine off: resting voltage ' + (isNum(c.rest) ? 'taken, waiting for the start' : 'being read'), crank: 'Starting: watching the dip',
-        run: 'Engine running: reading the charging voltage', done: 'This start is in the diary' };
+    const PH = { rest: (uk() ? 'Двигун вимкнено. Напруга спокою: ' : 'Engine off: resting voltage ') + (isNum(c.rest) ? (uk() ? 'виміряно, очікуємо запуску' : 'taken, waiting for the start') : (uk() ? 'вимірювання' : 'being read')), crank: (uk() ? 'Запуск. Вимірюємо падіння напруги.' : 'Starting: watching the dip'),
+        run: (uk() ? 'Двигун працює. Вимірюємо напругу заряджання.' : 'Engine running: reading the charging voltage'), done: (uk() ? 'Запуск записано в журнал' : 'This start is in the diary') };
     cv.text('Now', 48, 78, 15, t.dim, { font: 'bold', spacing: 0.3 });
     cv.text(PH[s.phase] || '', 48, 112, 24, t.text, { font: 'bold' });
-    if (isNum(live.soc)) cv.text('charge the car reports ' + Math.round(live.soc) + ' %', p.x + p.w - 250, 108, 17, t.dim, { align: 'right' });
+    if (isNum(live.soc)) cv.text((uk() ? 'Заряд АКБ: ' : 'charge the car reports ') + Math.round(live.soc) + ' %', p.x + p.w - 250, 108, 17, t.dim, { align: 'right' });
     cv.text(isNum(live.v) ? V(live.v) + ' V' : (s.source ? '-- V' : 'looking for the voltage'), p.x + p.w - 24, 112, 34, isNum(live.v) ? t.text : t.dim, { align: 'right', font: 'num' });
 
     // this wake's values, else the last start's (dimmed by the sub line)
     const from = isNum(c.rest) || isNum(c.crank) || c.runs && c.runs.length ? null : last;
-    const sub = from ? 'last start ' + dd(from.at) : 'this start';
+    const sub = from ? (uk() ? 'Запуск ' : 'last start ') + dd(from.at) : (uk() ? 'Цей запуск' : 'this start');
     const runNow = c.runs && c.runs.length ? c.runs.slice().sort((a, b) => a - b)[c.runs.length >> 1] : null;
-    tile(cv, t, 24, 140, 510, 220, 'Resting (after standing)', 'rest', from ? from.rest : c.rest, sub);
-    tile(cv, t, 545, 140, 510, 220, 'Lowest seen while starting', 'crank', from ? from.crank : c.crank, sub);
-    tile(cv, t, 1066, 140, 510, 220, 'Engine running', 'run', from ? from.run : runNow, sub);
+    tile(cv, t, 24, 140, 510, 220, (uk() ? 'Після стоянки' : 'Resting (after standing)'), 'rest', from ? from.rest : c.rest, sub);
+    tile(cv, t, 545, 140, 510, 220, (uk() ? 'Мінімум під час запуску' : 'Lowest seen while starting'), 'crank', from ? from.crank : c.crank, sub);
+    tile(cv, t, 1066, 140, 510, 220, (uk() ? 'Двигун працює' : 'Engine running'), 'run', from ? from.run : runNow, sub);
 
     // this wake's voltage
     G.panel(cv, t, 24, 372, 1552, 140, null);
     const tr = s.trace || [], now = s.now, span = 10 * 60;
-    cv.text('This wake, last 10 minutes', 48, 396, 14, t.dim, { font: 'bold', spacing: 0.3 });
+    cv.text(uk() ? 'Напруга за останні 10 хв' : 'This wake, last 10 minutes', 48, 396, 14, t.dim, { font: 'bold', spacing: 0.3 });
     const ch = G.chart(cv, t, 40, 408, 1520, 100, { xMin: -span, xMax: 0, yMin: 9, yMax: 15, yStep: 3, xStep: 120,
-        xFmt: (x) => (x === 0 ? 'now' : Math.round(x / 60) + ' min'), yFmt: (y) => y.toFixed(0) + ' V', padLeft: 56,
+        xFmt: (x) => (x === 0 ? 'now' : Math.round(x / 60) + (uk() ? ' хв' : ' min')), yFmt: (y) => y.toFixed(0) + ' V', padLeft: 56,
         marks: [{ y: 12.5, color: withAlpha(GO, 0.7) }],
         series: [{ pts: tr.map((q) => [(q.t - now) / 1000, q.v]), color: t.accent, width: 2.5, fill: 0.12 }], empty: 'No readings yet' });
     if (isNum(s.startAt) && now - s.startAt < span * 1000) {
         const mx = Math.round(ch.X((s.startAt - now) / 1000));
         cv.fillRect(mx - 1, ch.py, 3, ch.ph, t.crit);
-        cv.text('Engine start', mx + 6, ch.py + ch.ph - 6, 13, t.crit, { font: 'bold', spacing: 0.3 });
+        cv.text(uk() ? 'Запуск' : 'Engine start', Math.min(mx + 6, 1490), ch.py + ch.ph - 6, 13, t.crit, { font: 'bold', spacing: 0.3 });
     }
 }
 
@@ -120,7 +127,7 @@ function history(cv, t, s) {
             ].filter(Boolean), empty: 'The first starts show up here' });
     };
     draw(124, 160, 'rest', 'Resting, after standing', 11.6, 13.0, t.accent);
-    draw(330, 160, 'crank', 'Lowest seen while starting', 8.5, 12.0, t.warn);
+    draw(330, 160, 'crank', (uk() ? 'Мінімум під час запуску' : 'Lowest seen while starting'), 8.5, 12.0, t.warn);
     cv.text('dashed line: the trend', 1008, 116, 14, t.dim, { align: 'right' });
 
     const v = verdict(l), c = colorOf(t, v.color);
