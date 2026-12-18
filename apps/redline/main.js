@@ -668,9 +668,15 @@ async function runRedline(ctx) {
             const oilCol = !G.isNum(d.oil) ? t.dim : d.oil < 60 ? t.cold : coldOil ? YELLOW : d.oil > 130 ? t.crit : t.text;
             // oil, coolant and the intake air (issue #292: the engine unit's, read while this page shows; demo: one made up)
             const air = d.demo ? 31 : iat.value();
-            [['Oil', d.oil, oilCol, 40], ['Coolant', d.coolant, t.text, 150], ['IAT', air, t.text, 270]].forEach(([name, c, col, x]) => {
-                cv.text(name, x, 334, 22, t.dim, { font: 'bold', spacing: 0.3 });
-                cv.text(G.fmt(temp(c), 0) + (G.isNum(c) ? '°' : ''), x, 376, 40, G.isNum(c) ? col : t.dim, { font: 'bold' });
+            const temps = [['Oil', d.oil, oilCol, 40, 94], [ua() ? 'Антифриз' : 'Coolant', d.coolant, t.text, 146, 106], ['IAT', air, t.text, 264, 82]];
+            const labelStyle = { font: 'bold', spacing: 0.3 }, numberStyle = { font: 'bold' };
+            let labelSize = 22, numberSize = 40;
+            const readings = temps.map(([, c]) => G.fmt(temp(c), 0) + (G.isNum(c) ? '°' : ''));
+            while (labelSize > 12 && temps.some(([name, , , , w]) => cv.textWidth(name, labelSize, labelStyle) > w)) labelSize--;
+            while (numberSize > 20 && temps.some((row, i) => cv.textWidth(readings[i], numberSize, numberStyle) > row[4])) numberSize--;
+            temps.forEach(([name, c, col, x], i) => {
+                cv.text(name, x, 334, labelSize, t.dim, labelStyle);
+                cv.text(readings[i], x, 376, numberSize, G.isNum(c) ? col : t.dim, numberStyle);
             });
             // cold oil is always shown: with the guard on it also lowers the shift point
             if (coldOil) {
