@@ -1,4 +1,6 @@
 'use strict';
+const locale = require('./kit/i18n');
+const uk = () => locale.getLanguage() === 'uk';
 /**
  * ready.js - Warm-Up's Ready? tab (from Ready Check, #252): is the car ready for harder driving, and may I switch off
  * after it? Its judgement is kept apart from the drawing so it can be tested.
@@ -22,7 +24,7 @@ const isNum = (v) => typeof v === 'number' && isFinite(v);
 const GO = '#2fd27a';
 // above these the value is no longer "fine" (check) and then too hot; the Warm-up tab eases off the gearbox at 125 deg C
 const HOT = { oil: [120, 135], coolant: [110, 118], gearbox: [110, 125] };
-const PILL = { ok: 'OK', cold: 'Холодна', check: 'Увага', hot: 'Перегрів', none: 'Без даних' };
+const PILL = !uk() ? {ok: 'OK', cold: 'Cold', check: 'Check', hot: 'Too hot', none: 'No data'} : { ok: 'OK', cold: 'Холодна', check: 'Увага', hot: 'Перегрів', none: 'Без даних' };
 const HARD_RPM = 3800, HARD_KW = 90, GENTLE_RPM = 2800;   // as the cool-down in main.js
 
 function temp(key, label, v, warm) {
@@ -32,31 +34,31 @@ function temp(key, label, v, warm) {
     if (!isNum(v)) return Object.assign(base, { state: 'none', text: 'Без даних' });
     if (v < warm) return Object.assign(base, { state: 'cold', text: 'Прогрів' });
     if (v >= hot) return Object.assign(base, { state: 'hot', text: 'too hot: drive gently' });
-    if (v >= check) return Object.assign(base, { state: 'check', text: 'hot: keep an eye on it' });
+    if (v >= check) return Object.assign(base, { state: 'check', text: (uk() ? "Висока температура" : 'hot: keep an eye on it') });
     return Object.assign(base, { state: 'ok', text: 'warm, ready' });
 }
 
 function checks(s, set) {
     const out = [
-        temp('oil', 'Олива', s.oil, set.warmOil),
-        temp('coolant', 'Антифриз', s.coolant, set.warmCoolant),
-        temp('gearbox', 'Олива КПП', s.gearbox, set.warmGearbox),
+        temp('oil', (uk() ? 'Олива' : 'Engine oil'), s.oil, set.warmOil),
+        temp('coolant', (uk() ? 'Антифриз' : 'Coolant'), s.coolant, set.warmCoolant),
+        temp('gearbox', (uk() ? 'Олива КПП' : 'Gearbox oil'), s.gearbox, set.warmGearbox),
     ];
     const b = s.soc12;
     out.push({ key: 'battery', label: '12 V battery', value: b, unit: '%', scale: [0, 100],
         zones: [{ from: 0, to: 50, color: 'crit' }, { from: 50, to: 70, color: 'warn' }, { from: 70, to: 100, color: 'go' }],
         state: !isNum(b) ? 'none' : b < 70 ? 'check' : 'ok',
-        text: !isNum(b) ? 'Без даних' : b < 50 ? 'low charge: a long drive charges it' : b < 70 ? 'Заряд дещо низький' : 'charged' });
+        text: !isNum(b) ? 'Без даних' : b < 50 ? (uk() ? "Низький заряд АКБ" : 'low charge: a long drive charges it') : b < 70 ? 'Заряд дещо низький' : (uk() ? "Заряд у нормі" : 'charged') });
     const r = s.range;
     out.push({ key: 'fuel', label: 'Fuel', value: r, unit: 'km', scale: [0, 800],
         zones: [{ from: 0, to: 80, color: 'crit' }, { from: 80, to: 150, color: 'warn' }, { from: 150, to: 800, color: 'go' }],
         state: !isNum(r) ? 'none' : r < 150 ? 'check' : 'ok',
-        text: !isNum(r) ? 'Без даних' : (r < 80 ? 'fill up soon' : r < 150 ? 'under 150 km left' : 'Запас ходу') + (isNum(s.fuel) ? ', ' + Math.round(s.fuel) + ' л у баку' : '') });
+        text: !isNum(r) ? 'Без даних' : (r < 80 ? (uk() ? "Час заправитися" : 'fill up soon') : r < 150 ? (uk() ? "Залишилося менш як 150 км" : 'under 150 km left') : 'Запас ходу') + (isNum(s.fuel) ? ', ' + Math.round(s.fuel) + ' л у баку' : '') });
     const ty = s.tyres || {}, lo = ty.lowest;
     out.push({ key: 'tyres', label: 'Tyre pressure', value: isNum(lo) ? Math.round(lo * 100) : null, unit: '%', scale: [70, 110],
         zones: [{ from: 70, to: 90, color: 'crit' }, { from: 90, to: 95, color: 'warn' }, { from: 95, to: 110, color: 'go' }],
         state: !isNum(lo) ? 'none' : lo < 0.95 ? 'check' : 'ok',
-        text: !isNum(lo) ? 'Без даних' : (lo < 0.9 ? 'low: ' : lo < 0.95 ? 'a little low: ' : 'У нормі, мінімум: ') + (ty.which || '') });
+        text: !isNum(lo) ? 'Без даних' : (lo < 0.9 ? (uk() ? "Низький тиск: " : 'low: ') : lo < 0.95 ? (uk() ? "Знижений тиск: " : 'a little low: ') : 'У нормі, мінімум: ') + (ty.which || '') });
     return out;
 }
 
@@ -68,6 +70,7 @@ function verdict(list) {
 
     if (!seen.length) return { word: 'Без даних', state: 'none', why: 'Дані температури ще не надійшли.', notes };
     if (hot.length) return { word: 'Перегрів', state: 'hot', why: 'Перегрів: ' + names(hot) + '. Зменште навантаження до охолодження.', notes };
+    if (cold.length && !uk()) return { word: 'Not yet', state: 'cold', why: 'The ' + cold.map(c => c.label.toLowerCase()).join(' and ') + (cold.length === 1 ? ' is' : ' are') + ' still cold. Keep it gentle: no full throttle, no high revs.', notes };
     if (cold.length) return { word: 'Ще ні', state: 'cold', why: 'Прогрів: ' + names(cold) + '. Без повного газу й високих обертів.', notes };
     return { word: 'Ready', state: 'ok', why: 'За наявними даними прогрів завершено.', notes };
 }
@@ -108,15 +111,15 @@ function band(cv, t, x, y, w, h, c, v, T) {
 /** The cool-down: seconds left as a big number, a bar, and rpm and power over the last 3 minutes. */
 function cooldown(cv, t, x, y, w, s) {
     const c = s.cool, left = Math.max(0, Math.ceil(c.left));
-    cv.text('Охолодження', x, y, 15, t.warn, { font: 'bold', spacing: 0.3 });
+    cv.text((uk() ? 'Охолодження' : 'After a hard drive'), x, y, 15, t.warn, { font: 'bold', spacing: 0.3 });
     const lw = cv.text(String(left), x, y + 46, 40, left ? t.text : GO, { font: 'num' }) || 40;
-    cv.text(left ? 'с спокійної їзди до вимкнення' : 'с. Можна вимкнути двигун', x + 8 + lw, y + 46, 16, t.dim);
+    cv.text(left ? (uk() ? 'с спокійної їзди до вимкнення' : 's of gentle driving before switching off') : 'с. Можна вимкнути двигун', x + 8 + lw, y + 46, 16, t.dim);
     const f = c.need ? G.clamp(c.done / c.need, 0, 1) : 1;
     cv.roundRect(x, y + 58, w, 8, 4, t.track);
     if (f > 0) cv.roundRect(x, y + 58, Math.max(8, w * f), 8, 4, GO);
     const pts = s.power || [], top = Math.max(7000, ...pts.map((p) => p[1] || 0));
     G.chart(cv, t, x - 36, y + 74, w + 36, 78, { padLeft: 36, padBottom: 18, xMin: -3, xMax: 0, xStep: 1, yMin: 0, yMax: top, yStep: top / 2,
-        yFmt: (v) => (v ? Math.round(v / 1000) + 'k' : '0'), xFmt: (v) => (v === 0 ? 'зараз' : v + ' хв'),
+        yFmt: (v) => (v ? Math.round(v / 1000) + 'k' : '0'), xFmt: (v) => (v === 0 ? 'зараз' : v + (uk() ? ' хв' : ' min')),
         marks: [{ y: HARD_RPM, color: t.crit }, { y: GENTLE_RPM, color: GO }],
         series: [{ pts: pts.map((p) => [(p[0] - s.now) / 60000, p[1]]), color: t.accent, width: 2 },
             { pts: pts.map((p) => [(p[0] - s.now) / 60000, (p[2] || 0) / HARD_KW * HARD_RPM]), color: t.warn, width: 1.5 }] });
@@ -131,7 +134,7 @@ function draw(cv, t, s) {
     let y = 172;
     wrap(cv, vd.why, 18, 392).forEach((l) => { cv.text(l, 48, y, 18, t.text); y += 24; });
     if (isNum(s.eta) && vd.state === 'cold') {
-        cv.text('До прогріву близько ' + Math.max(1, Math.round(s.eta)) + ' хв', 48, y + 8, 16, t.text, { font: 'bold', spacing: 0.3 });
+        cv.text((uk() ? 'До прогріву близько ' : 'Ready in about ') + Math.max(1, Math.round(s.eta)) + (uk() ? ' хв' : ' min'), 48, y + 8, 16, t.text, { font: 'bold', spacing: 0.3 });
         y += 30;
     }
     if (vd.notes.length) {
@@ -142,17 +145,17 @@ function draw(cv, t, s) {
     if (s.cool) cooldown(cv, t, 48, Math.max(y + 34, 328), 392, s);
     else if (isNum(s.outside)) {
         const o = Math.round(s.T(s.outside)) + s.tU();
-        cv.text('Outside ' + o + (s.outside < 5 ? ': a cold day, warming takes longer' : s.outside > 30 ? ': a hot day, watch the temperatures' : ''), 48, 494, 15, t.dim);
+        cv.text((uk() ? "Надворі " : 'Outside ') + o + (s.outside < 5 ? (uk() ? " · у холод прогрів довший" : ': a cold day, warming takes longer') : s.outside > 30 ? (uk() ? " · у спеку стежте за температурою" : ': a hot day, watch the temperatures') : ''), 48, 494, 15, t.dim);
     }
     const W0 = 480, cw = 354, gap = 17, ch = 226;
     s.list.forEach((c, i) => {
         const x = W0 + (i % 3) * (cw + gap), yy = 44 + Math.floor(i / 3) * (ch + 16), sc = stateCol(t, c.state);
         G.panel(cv, t, x, yy, cw, ch, c.label);
-        const word = c.key === 'coolant' && c.state === 'cold' ? 'Холодний' : c.temp && c.state === 'ok' ? 'Готово' : c.temp && c.state === 'check' ? 'Гаряче' : PILL[c.state];
+        const word = uk() && c.key === 'coolant' && c.state === 'cold' ? 'Холодний' : c.temp && c.state === 'ok' ? (uk() ? 'Готово' : 'Ready') : c.temp && c.state === 'check' ? 'Гаряче' : PILL[c.state];
         G.pill(cv, t, x + cw - 120, yy + 14, 104, 28, word, { color: sc, size: 15, spacing: 0.3 });
         const val = c.temp ? s.T(c.value) : c.value, unit = c.temp ? s.tU() : c.unit;
         const vw = cv.text(isNum(val) ? String(Math.round(val)) : '--', x + 20, yy + 104, 52, isNum(val) ? t.text : t.dim, { font: 'num' }) || 60;
-        cv.text(unit + (c.key === 'tyres' && isNum(val) ? ' of target' : ''), x + 28 + vw, yy + 104, 20, t.dim);
+        cv.text(unit + (c.key === 'tyres' && isNum(val) ? (uk() ? " від норми" : ' of target') : ''), x + 28 + vw, yy + 104, 20, t.dim);
         cv.text(c.text + (c.temp && c.state === 'cold' ? ': ціль ' + Math.round(s.T(c.warm)) + s.tU() : ''), x + 20, yy + 134, 16, c.state === 'none' ? t.dim : t.text);
         const scale = c.temp ? { scale: [0, 150], zones: c.zones, edges: [c.warm, c.zones[3].from] } : c;
         band(cv, t, x + 20, yy + 166, cw - 40, 14, scale, c.value, c.temp ? s.T : (v) => v);

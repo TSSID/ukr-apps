@@ -1,4 +1,6 @@
 'use strict';
+const locale = require('./kit/i18n');
+const uk = () => locale.getLanguage() === 'uk';
 /**
  * Warm-Up - know when the engine is ready to be used, and when it has cooled.
  *
@@ -247,50 +249,50 @@ mgu.run({
             cv.text(label, 952, y, 22, t.dim, { font: 'bold', spacing: 0.3 });
             let big, col = t.text, right = '', unit = '';
             if (e.state === 'ready') { big = 'Ready'; col = GO; }
-            else if (e.state === 'off') { big = 'Engine off'; col = t.dim; right = 'electric driving'; }
-            else if (e.state === 'stalled') { big = 'Not warming'; col = t.warn; right = 'drive to warm up'; }
+            else if (e.state === 'off') { big = (uk() ? "Вимкнено" : 'Engine off'); col = t.dim; right = (uk() ? "Електротяга" : 'electric driving'); }
+            else if (e.state === 'stalled') { big = (uk() ? "Не гріється" : 'Not warming'); col = t.warn; right = (uk() ? "Прогрів у русі" : 'drive to warm up'); }
             else if (e.state === 'warming') { big = e.min > 60 ? '>60' : '~' + Math.max(1, Math.round(e.min)); unit = 'хв'; }
             else { big = '--'; col = t.dim; }
             // the large number font has digits and a few letters only: words in bold, minutes in num + 'min'
             const bw = cv.text(big, 952, y + 50, unit ? 52 : 40, col, { font: unit || big === '--' ? 'num' : 'bold', spacing: unit ? 0 : 0.3 });
             if (unit) cv.text(unit, 960 + bw, y + 50, 26, t.dim);
             if (right) cv.text(right, 1552, y + 48, 24, t.dim, { align: 'right' });
-            cv.text('target ' + Math.round(T(target)) + tU(), 1552, y, 22, t.dim, { align: 'right' });
+            cv.text((uk() ? "Ціль: " : 'target ') + Math.round(T(target)) + tU(), 1552, y, 22, t.dim, { align: 'right' });
         }
 
         /* The Cold starts tab: the three counts, the latest starts, Reset. */
         function renderCold(cv, t) {
             const st = cs.stats(), pct = (n) => (st.starts ? Math.round(n * 100 / st.starts) + ' %' : '');
             const since = new Date(st.since), two = (n) => (n < 10 ? '0' : '') + n;
-            [['Engine starts', st.starts, '', t.text], ['With cold oil', st.cold, 'under ' + Math.round(T(COLD_C)) + tU() + '  ' + pct(st.cold), t.cold],
-                ['Cold and revved', st.revved, 'past the safe rev limit  ' + pct(st.revved), t.warn]].forEach(([label, n, note, col], i) => {
+            [[(uk() ? "Запуски двигуна" : 'Engine starts'), st.starts, '', t.text], [(uk() ? "З холодною оливою" : 'With cold oil'), st.cold, (uk() ? "Нижче " : 'under ') + Math.round(T(COLD_C)) + tU() + '  ' + pct(st.cold), t.cold],
+                [(uk() ? "Запуски з перевищенням" : 'Cold and revved'), st.revved, (uk() ? "Понад межу обертів при прогріві · " : 'past the safe rev limit  ') + pct(st.revved), t.warn]].forEach(([label, n, note, col], i) => {
                 const x = 24 + i * 523;
                 G.panel(cv, t, x, 44, 506, 180, null);
                 cv.text(label, x + 24, 86, 22, t.dim, { font: 'bold', spacing: 0.3 });
                 cv.text(String(n), x + 24, 172, 72, n ? col : t.dim, { font: 'num' });
                 cv.text(note, x + 24, 206, 20, t.dim);
             });
-            const lp = G.panel(cv, t, 24, 240, 1552, 272, 'Latest starts');
+            const lp = G.panel(cv, t, 24, 240, 1552, 272, (uk() ? "Останні запуски" : 'Latest starts'));
             const rows = st.last || [];
-            if (!rows.length) cv.text('Counted from the next engine start', 48, 330, 24, t.dim);
+            if (!rows.length) cv.text((uk() ? "Облік почнеться з наступного запуску двигуна." : 'Counted from the next engine start'), 48, 330, 24, t.dim);
             rows.slice(0, 4).forEach((r, i) => {
                 const at = new Date(r.at), y = 316 + i * 44;
                 cv.text(at.getDate() + '.' + two(at.getMonth() + 1) + '.  ' + at.getHours() + ':' + two(at.getMinutes()), 48, y, 24, t.text);
-                cv.text('oil ' + Math.round(T(r.oil)) + tU(), 360, y, 24, r.cold ? t.cold : t.text, { font: 'bold' });
-                cv.text(r.revved ? 'revved cold' : r.cold ? 'cold start' : '', 560, y, 24, r.revved ? t.warn : t.dim);
+                cv.text((uk() ? "Олива: " : 'oil ') + Math.round(T(r.oil)) + tU(), 360, y, 24, r.cold ? t.cold : t.text, { font: 'bold' });
+                cv.text(r.revved ? (uk() ? "Перевищено межу обертів під час прогріву" : 'revved cold') : r.cold ? (uk() ? "Холодний запуск" : 'cold start') : '', 560, y, 24, r.revved ? t.warn : t.dim);
             });
-            cv.text('since ' + since.getDate() + '.' + two(since.getMonth() + 1) + '.' + since.getFullYear(), 1552, 300, 22, t.dim, { align: 'right' });
+            cv.text((uk() ? "Облік з " : 'since ') + since.getDate() + '.' + two(since.getMonth() + 1) + '.' + since.getFullYear(), 1552, 300, 22, t.dim, { align: 'right' });
             G.button(cv, t, 1336, 240 + lp.h - 70, 216, 50, 'Reset', () => { cs.reset(); return render(); }, { key: 'reset', confirm: true });
         }
 
         /** The same, on one line (three of them with the gearbox): label and target left, minutes / state right. */
         function etaLine(cv, t, y, label, e, target) {
             cv.text(label, 952, y, 22, t.dim, { font: 'bold', spacing: 0.3 });
-            cv.text('target ' + Math.round(T(target)) + tU(), 952, y + 26, 20, t.dim);
+            cv.text((uk() ? "Ціль: " : 'target ') + Math.round(T(target)) + tU(), 952, y + 26, 20, t.dim);
             let big, col = t.text, unit = '';
             if (e.state === 'ready') { big = 'Ready'; col = GO; }
-            else if (e.state === 'off') { big = 'Engine off'; col = t.dim; }
-            else if (e.state === 'stalled') { big = 'Not warming'; col = t.warn; }
+            else if (e.state === 'off') { big = (uk() ? "Вимкнено" : 'Engine off'); col = t.dim; }
+            else if (e.state === 'stalled') { big = (uk() ? "Не гріється" : 'Not warming'); col = t.warn; }
             else if (e.state === 'warming') { big = e.min > 60 ? '>60' : '~' + Math.max(1, Math.round(e.min)); unit = 'хв'; }
             else { big = '--'; col = t.dim; }
             const ux = unit ? 1552 - cv.textWidth(unit, 24) : 1552;
@@ -358,25 +360,25 @@ mgu.run({
                 const gentleNow = G.isNum(d.rpm) && d.rpm < GENTLE_RPM;
                 // the oil warm-up stays visible as one line
                 const eo = eta('oil', d.oil, warm, d);
-                const line = eo.state === 'ready' ? 'Oil warm' : eo.state === 'warming' ? 'До прогріву оливи ~' + Math.max(1, Math.round(eo.min)) + ' хв'
+                const line = eo.state === 'ready' ? 'Oil warm' : eo.state === 'warming' ? 'До прогріву оливи ~' + Math.max(1, Math.round(eo.min)) + (uk() ? ' хв' : ' min')
                     : eo.state === 'off' ? 'Engine off - oil not warming' : eo.state === 'stalled' ? 'Oil not warming' : '';
                 cv.text(line, 952, 170, 24, eo.state === 'ready' ? GO : t.dim, { font: 'bold' });
-                cv.text('Cool-down left', 952, 210, 22, t.dim, { font: 'bold', spacing: 0.3 });
+                cv.text((uk() ? "До охолодження" : 'Cool-down left'), 952, 210, 22, t.dim, { font: 'bold', spacing: 0.3 });
                 const lw = cv.text(left > 0 ? String(Math.ceil(left)) : '0', 952, 289, 80, left > 0 ? t.text : GO, { font: 'num' });
                 cv.text('с', 962 + lw, 289, 30, t.dim);
                 // no temperature is read for it: it grows with the time above HARD_RPM / HARD_KW (issue #235)
                 cv.text('За обертами й потужністю', 1552, 210, 20, t.dim, { align: 'right' });
-                cv.text(left > 0 ? (gentleNow ? 'keep it gentle' : 'Пауза: до ' + GENTLE_RPM + ' об/хв') : 'done', 1552, 262, 24, left > 0 && !gentleNow ? t.warn : t.text, { align: 'right', font: 'bold' });
+                cv.text(left > 0 ? (gentleNow ? (uk() ? "Рухайтеся плавно" : 'keep it gentle') : 'Пауза: до ' + GENTLE_RPM + ' об/хв') : (uk() ? "Завершено" : 'done'), 1552, 262, 24, left > 0 && !gentleNow ? t.warn : t.text, { align: 'right', font: 'bold' });
                 const f = needS ? G.clamp(cool / needS, 0, 1) : 1;
                 cv.roundRect(952, 303, 600, 12, 6, t.track);
                 if (f > 0) cv.rampRect(952, 303, Math.max(12, 600 * f), 12, 6, [t.warn, GO], 952, 600);
             } else if (hasGb) {
-                etaLine(cv, t, 166, 'ОЛИВА ПРОГРІЄТЬСЯ ЗА', eta('oil', d.oil, warm, d), warm);
-                etaLine(cv, t, 226, 'АНТИФРИЗ ПРОГРІЄТЬСЯ ЗА', eta('coolant', d.coolant, warmC, d), warmC);
-                etaLine(cv, t, 286, 'КПП ПРОГРІЄТЬСЯ ЗА', eta('gearbox', gb, warmG, d), warmG);
+                etaLine(cv, t, 166, (uk() ? 'ОЛИВА ПРОГРІЄТЬСЯ ЗА' : 'Oil ready in'), eta('oil', d.oil, warm, d), warm);
+                etaLine(cv, t, 226, (uk() ? 'АНТИФРИЗ ПРОГРІЄТЬСЯ ЗА' : 'Coolant ready in'), eta('coolant', d.coolant, warmC, d), warmC);
+                etaLine(cv, t, 286, (uk() ? 'КПП ПРОГРІЄТЬСЯ ЗА' : 'Gearbox ready in'), eta('gearbox', gb, warmG, d), warmG);
             } else {
-                etaRow(cv, t, 170, 'ОЛИВА ПРОГРІЄТЬСЯ ЗА', eta('oil', d.oil, warm, d), warm);
-                etaRow(cv, t, 255, 'АНТИФРИЗ ПРОГРІЄТЬСЯ ЗА', eta('coolant', d.coolant, warmC, d), warmC);
+                etaRow(cv, t, 170, (uk() ? 'ОЛИВА ПРОГРІЄТЬСЯ ЗА' : 'Oil ready in'), eta('oil', d.oil, warm, d), warm);
+                etaRow(cv, t, 255, (uk() ? 'АНТИФРИЗ ПРОГРІЄТЬСЯ ЗА' : 'Coolant ready in'), eta('coolant', d.coolant, warmC, d), warmC);
             }
 
             // ---- safe rev limit (always) + trend
@@ -437,20 +439,20 @@ mgu.run({
         }
         function readyText(d) {
             const e = eta('oil', d.oil, settings.get('warmOil'), d);
-            return e.state === 'ready' ? 'oil warm' : e.state === 'warming' ? 'ready in ~' + Math.max(1, Math.round(e.min)) + ' хв'
-                : e.state === 'off' ? 'engine off' : e.state === 'stalled' ? 'not warming' : '';
+            return e.state === 'ready' ? (uk() ? "Олива прогріта" : 'oil warm') : e.state === 'warming' ? (uk() ? "До прогріву ≈ " : 'ready in ~') + Math.max(1, Math.round(e.min)) + (uk() ? ' хв' : ' min')
+                : e.state === 'off' ? (uk() ? "Двигун вимкнено" : 'engine off') : e.state === 'stalled' ? (uk() ? "Не прогрівається" : 'not warming') : '';
         }
         function widgetCells(inst) {
             const t = ctx.theme(), d = car.data(), on = !inst.big, st = widgetState(t, d), warm = settings.get('warmOil');
             const deg = (c) => (G.isNum(c) ? Math.round(T(c)) + tU() : '--');
             const cells = {
-                Title: [on ? 'Warm-Up' : '', 'Text'],
-                TextRecordings: [on ? st[0] + '  oil ' + deg(d.oil) : '', 'Text'],
+                Title: [on ? (uk() ? 'Прогрів' : 'Warm-Up') : '', 'Text'],
+                TextRecordings: [on ? (uk() ? locale.t(st[0]) : st[0]) + (uk() ? " · Олива " : '  oil ') + deg(d.oil) : '', 'Text'],
                 TextCam: [on ? readyText(d) : '', 'Text'],
                 ProgressbarVisible: [on, 'Bool'],
                 Progress: [on && G.isNum(d.oil) ? Math.round(G.clamp((d.oil - 20) / Math.max(1, warm - 20), 0, 1) * 100) / 100 : 0, 'Float'],
-                TimeElapsed: [on ? 'Coolant ' + deg(d.coolant) : '', 'Text'],
-                TimeRemaining: [on && G.isNum(gearT(d)) ? 'Gearbox ' + deg(gearT(d)) : '', 'Text'],
+                TimeElapsed: [on ? (uk() ? "Антифриз " : 'Coolant ') + deg(d.coolant) : '', 'Text'],
+                TimeRemaining: [on && G.isNum(gearT(d)) ? (uk() ? "КПП " : 'Gearbox ') + deg(gearT(d)) : '', 'Text'],
             };
             const prev = wtext[inst.spawnId] || (wtext[inst.spawnId] = {});
             Object.keys(cells).forEach((k) => {
@@ -556,8 +558,8 @@ mgu.run({
         function drivesButtons(cv, t) {
             const h = 42, bw = (l) => Math.max(h * 2.4, cv.textWidth(l, h * 0.36, { font: 'bold', spacing: 0.3 }) + h * 0.9);
             let x = 1552;
-            [{ label: armed ? 'Press again to mark' : 'Mark a change', run: markChange, key: 'dmark' },
-                { label: 'Next', run: nextDrive, key: 'dnext' }, { label: 'Previous', run: prevDrive, key: 'dprev' }]
+            [{ label: armed ? (uk() ? "Підтвердити" : 'Press again to mark') : (uk() ? "Зміна" : 'Mark a change'), run: markChange, key: 'dmark' },
+                { label: (uk() ? "Далі" : 'Next'), run: nextDrive, key: 'dnext' }, { label: (uk() ? "Назад" : 'Previous'), run: prevDrive, key: 'dprev' }]
                 .forEach((b) => { const w = bw(b.label); x -= w; G.button(cv, t, x, 52, w, h, b.label, b.run, b); x -= 12; });
         }
 
