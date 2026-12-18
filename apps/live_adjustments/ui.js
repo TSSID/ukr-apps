@@ -225,9 +225,7 @@ function drawBurbles(cv, G, t, m, act, bottom) {
 function drawAsd(cv, G, t, m, act, bottom) {
     const cy = G.TOP + (bottom - G.TOP - 96) / 2 - 20;
     const word = m.asd === true ? 'ON' : m.asd === false ? 'OFF' : '–';
-    const stateLabel = getLanguage() === 'uk' && word === 'OPEN'
-        ? (v.confirmed === 'OPEN' ? 'Відкрито' : 'Запит на відкриття') : G.nameCase(word);
-    cv.text(stateLabel, W / 2, cy + 30, 112, m.asd == null ? t.dim : t.text, { align: 'center', font: 'bold', spacing: 0.3 });
+    cv.text(G.nameCase(word), W / 2, cy + 30, 112, m.asd == null ? t.dim : t.text, { align: 'center', font: 'bold', spacing: 0.3 });
     cv.text('Active Sound Design · the last setting the DME accepted', W / 2, cy + 74, 18, t.dim,
         { align: 'center', font: 'label', spacing: 0.3 });
     noteLine(cv, G, t, m, bottom);
@@ -241,9 +239,7 @@ function drawXDrive(cv, G, t, x, act, bottom) {
     const cy = G.TOP + 30;
     const word = x.mode === 'AWD' ? 'AWD' : x.mode === 'RWD' ? 'RWD' : x.mode === 'REQUESTED' ? 'RWD REQUESTED' : '–';
     const col = x.mode === 'RWD' ? RED(t) : x.mode === 'AWD' ? t.text : x.mode === 'REQUESTED' ? (t.warn || '#d29922') : t.dim;
-    const stateLabel = getLanguage() === 'uk' && word === 'OPEN'
-        ? (v.confirmed === 'OPEN' ? 'Відкрито' : 'Запит на відкриття') : G.nameCase(word);
-    cv.text(stateLabel, W / 2, cy + 64, x.mode === 'REQUESTED' ? 64 : 96, col, { align: 'center', font: 'bold', spacing: 0.3 });
+    cv.text(G.nameCase(word), W / 2, cy + 64, x.mode === 'REQUESTED' ? 64 : 96, col, { align: 'center', font: 'bold', spacing: 0.3 });
     const from = x.modeFrom === 'lmv' ? 'read from the transfer case' : 'read from the DSC';
     const back = x.onAvailable ? 'xDrive on brings it back' : 'back after an ignition cycle';
     const sub = x.mode === 'AWD' ? 'xDrive active · ' + from
@@ -253,14 +249,18 @@ function drawXDrive(cv, G, t, x, act, bottom) {
         : x.supported === false ? 'This DSC does not offer LMV_FUNKTION'
         : x.path === 'vip' ? 'Sent through the VIP · the front-axle torque shows the effect'
         : 'The transfer case reports the mode once read';
-    cv.text(sub, W / 2, cy + 100, 18, t.dim, { align: 'center', font: 'label', spacing: 0.3 });
+    const uk = getLanguage() === 'uk';
+    const known = uk && (x.mode === 'AWD' || x.mode === 'RWD');
+    const status = known ? (x.mode === 'AWD' ? 'xDrive увімкнено' : 'xDrive вимкнено')
+        + (x.modeFrom === 'lmv' ? ' · дані роздавальної коробки' : ' · дані DSC')
+        + (x.mode !== 'RWD' ? '' : x.onAvailable ? ' · можна знову ввімкнути xDrive' : ' · відновиться після циклу запалювання') : sub;
+    cv.text(status, W / 2, cy + 100, 18, t.dim, { literal: known, align: 'center', font: 'label', spacing: 0.3 });
 
     // the conditions the DSC wants: green = seen, red = not met, grey = the head unit cannot tell
-    const uk = getLanguage() === 'uk';
     const shortLabels = {
-        'Live car data': 'Дані авто', 'Ignition on': 'Запалювання вкл', 'Engine off': 'Двигун викл',
+        'Live car data': 'Дані авто', 'Ignition on': 'Запалювання ON', 'Engine off': 'Двигун OFF',
         'Stationary': 'Авто стоїть', 'Selector in P': 'Селектор P', 'Selector in P or D': 'Селектор P або D',
-        'Parking brake on': 'Ручник вкл', 'Engine running or READY': 'Двигун вкл / READY'
+        'Parking brake on': 'Ручник ON', 'Engine running or READY': 'Двигун ON / READY'
     };
     const checks = x.checks || [];
     const cw = 230, cx0 = (W - checks.length * cw) / 2, ry = cy + 150;
@@ -270,8 +270,8 @@ function drawXDrive(cv, G, t, x, act, bottom) {
         cv.circle(x0 + 7, ry - 6, 7, dot);
         const caption = (uk && shortLabels[c.label]) || c.label;
         let size = 17;
-        while (size > 13 && cv.textWidth(caption, size, { font: 'label' }) > cw - 40) size--;
-        cv.text(caption, x0 + 22, ry, size, c.ok === false ? t.text : t.dim, { font: 'label' });
+        while (size > 13 && cv.textWidth(caption, size, { font: 'label', literal: uk && !!shortLabels[c.label] }) > cw - 40) size--;
+        cv.text(caption, x0 + 22, ry, size, c.ok === false ? t.text : t.dim, { font: 'label', literal: uk && !!shortLabels[c.label] });
     });
     const dsc = (x.index ? (x.unit || 'DSC') + ' ' + x.index + (x.tested ? ' · tested variant' : ' · untested variant') : 'DSC variant unknown')
         + (x.path === 'vip' ? ' · via VIP ' + x.vipIndex : '');
@@ -288,10 +288,10 @@ function drawXDrive(cv, G, t, x, act, bottom) {
     // the steering-wheel key (cancel_hold.js), when its setting is on
     if (x.wheel && x.wheel.mode !== 'off') cv.text(x.wheel.text, W / 2, ry + 108, 17, x.wheel.mode === 'learn' ? (t.warn || '#d29922') : t.dim, { align: 'center', font: 'label' });
     noteLine(cv, G, t, x, bottom);
-    const offBtn = [x.confirmWhat === 'off' ? (uk ? 'Вимкнути xDrive?' : 'Confirm xDrive off') : 'xDrive off', act.xdriveOff, x.confirmWhat === 'off'];
+    const offBtn = [x.confirmWhat === 'off' ? (uk ? 'Вимкнути xDrive?' : 'Confirm xDrive off') : (uk ? 'Вимкнути xDrive' : 'xDrive off'), act.xdriveOff, x.confirmWhat === 'off'];
     // "xDrive on" only on the DSC variants where 2E DB E1 01 was measured to work (xdrive.js ON_INDEX)
     if (x.onAvailable) {
-        buttonRow(cv, G, t, [offBtn, [x.confirmWhat === 'on' ? (uk ? 'Увімкнути xDrive?' : 'Confirm xDrive on') : 'xDrive on', act.xdriveOn, x.confirmWhat === 'on']],
+        buttonRow(cv, G, t, [offBtn, [x.confirmWhat === 'on' ? (uk ? 'Увімкнути xDrive?' : 'Confirm xDrive on') : (uk ? 'Увімкнути xDrive' : 'xDrive on'), act.xdriveOn, x.confirmWhat === 'on']],
             bottom, 300, x.busy, 'la_xd');
     } else buttonRow(cv, G, t, [offBtn], bottom, 360, x.busy, 'la_xd');
     return cv;
