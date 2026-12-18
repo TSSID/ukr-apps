@@ -21,8 +21,17 @@ function age(rec) {
     if (!rec || !rec.at) return 'not read';
     const seconds = Math.max(0, Math.round((Date.now() - rec.at) / 1000));
     return (rec.cached ? translate('saved') + ' ' : rec.error ? translate('last good') + ' ' : '')
-        + (seconds < 60 ? seconds + translate('s ago') : seconds < 3600 ? Math.floor(seconds / 60) + translate('m ago') : Math.floor(seconds / 3600) + translate('h ago'));
+        + (isUk() ? (seconds < 60 ? seconds + ' с' : seconds < 3600 ? Math.floor(seconds / 60) + ' хв' : Math.floor(seconds / 3600) + ' год') + ' тому' : seconds < 60 ? seconds + translate('s ago') : seconds < 3600 ? Math.floor(seconds / 60) + translate('m ago') : Math.floor(seconds / 3600) + translate('h ago'));
 }
+const isUk = () => getLanguage() === 'uk';
+const captions = {
+    'Converter clutch': 'Муфта ГДТ', 'Reported oil-service window': 'Заміна оливи',
+    'Cold correction (raw units)': 'Корекція (вих. од.)', 'Cold evaluations': 'Кількість оцінок',
+    'Cold shift counter': 'Перемикання', 'Start evaluations': 'Оцінки старту',
+    'Fast-fill correction': 'Корекція швидк. наповнення', 'Fast-fill evaluations': 'Оцінки швидк. наповнення',
+    'Operating time (no standby)': 'Час без очікування', 'Oil-service temperature': 'Темп. заміни оливи',
+    'Oil-service speed': 'RPM', 'Base-point adaptation': 'Адаптація баз. точки',
+};
 function fit(cv, s, max, size) {
     if (getLanguage() === 'zh-CN') return fitText(cv, String(s || ''), size, max);
     s = String(s || '');
@@ -40,7 +49,7 @@ mgu.run({
         const T = (c) => (E.finite(c) ? (fahr() ? c * 9 / 5 + 32 : c) : null);
         const tN = (c, digits) => n(T(c), digits);
         // "-40..-20" / ">160" (°C bands from the catalog) in the picked unit
-        const tRange = (s) => String(s).split('..').map((part) => part.replace(/-?\d+/, (x) => tN(Number(x)))).join('..');
+        const tRange = (s) => String(s).split('..').map((part) => part.replace(/-?\d+/, (x) => tN(Number(x)))).join(isUk() ? '–' : '..');
         let page = 0, pack = 0, shift = 0, thermal = 0, graphMetric = 0, detailMode = 0, recordPage = 0;
         // px below the page where the kit runs the screen with no bar (G.pageBottom), else 0: the pages space their
         // rows with it so the last one ends G.MARGIN over the panels' bottom (512 + ex)
@@ -156,12 +165,16 @@ mgu.run({
             rows.forEach((r, i) => {
                 const ry = top + i * rh, ty = ry + rh / 2 + 10;
                 if (i % 2) cv.fillRect(x + 10, ry, w - 20, rh, withAlpha('#ffffff', 0.03));
-                cv.text(r[0], x + 18, ty, 24, t.dim);
+                const label = (isUk() && captions[r[0]]) || r[0];
+                const available = w - 64 - cv.textWidth(r[1], 30);
+                let size = 24;
+                while (size > 18 && cv.textWidth(label, size) > available) size--;
+                cv.text(fit(cv, label, available, size), x + 18, ty, size, t.dim, { literal: isUk() && label === 'RPM' });
                 cv.text(r[1], x + w - 26, ty, 30, t.text, { align: 'right' });
             });
         }
         function freshness(ids) {
-            if (demo()) return 'synthetic demo';
+            if (demo()) return isUk() ? 'Демодані' : 'synthetic demo';
             const rs = ids.map(rec), missing = rs.filter((r) => !r || !r.ok).length;
             const old = rs.filter((r) => r && r.at).sort((a, b) => a.at - b.at)[0];
             const errors = rs.filter((r) => r && r.error).length;
@@ -177,12 +190,12 @@ mgu.run({
             const oil = value('6000'), gear = cat().gearNames[value('DA2E')], selector = cat().selectorNames[value('DA2E', 1)];
             card(cv, t, 24, 374, 'Transmission oil', tN(oil), tU(), age(rec('6000')), BLUE);
             card(cv, t, 418, 374, 'Actual gear', gear || '--', selector || '', age(rec('DA2E')));
-            card(cv, t, 812, 374, 'Turbine / input', n(value('DA2A')), 'rpm', age(rec('DA2A')));
-            card(cv, t, 1206, 370, 'Output shaft', n(value('DA2A', 1)), 'rpm', 'Measured at the transmission');
+            card(cv, t, 812, 374, 'Turbine / input', n(value('DA2A')), isUk() ? 'об/хв' : 'rpm', age(rec('DA2A')));
+            card(cv, t, 1206, 370, 'Output shaft', n(value('DA2A', 1)), isUk() ? 'об/хв' : 'rpm', 'Measured at the transmission');
             const names = ['ATF', 'EGS chip 1', 'EGS chip 2'], keys = ['oil', 'chip1', 'chip2'];
             G.panel(cv, t, 24, 210, 960, 302, (cv.own ? 'Temperature' : names[graphMetric]) + ' / current session');
             // where the kit runs the screen the plotted temperature is picked here (a tap or the controller), else Next item
-            if (cv.own) choices(cv, t, 584, 222, ['ATF', 'Chip 1', 'Chip 2'], 120, graphMetric, (i) => { graphMetric = i; }, 'graph');
+            if (cv.own) choices(cv, t, 584, 222, isUk() ? ['ATF', 'Чип 1', 'Чип 2'] : ['ATF', 'Chip 1', 'Chip 2'], 120, graphMetric, (i) => { graphMetric = i; }, 'graph');
             else cv.text('Next item: next temperature', 966, 252, 19, t.dim, { align: 'right' });
             const hist = demo() ? DEMO.history : reader.history, points = hist.filter((p) => E.finite(p[keys[graphMetric]]));
             const px = 82, py = 284, pw = 864, ph = 172 + ex;
@@ -194,15 +207,15 @@ mgu.run({
             if (points.length > 1) {
                 const start = points[0].t, end = Math.max(start + 1000, points[points.length - 1].t);
                 cv.polyline(points.map((p) => [px + (p.t - start) / (end - start) * pw, py + ph * (1 - Math.max(0, Math.min(140, p[keys[graphMetric]])) / 140)]), 3, BLUE);
-                cv.text(Math.round((end - start) / 60000) + ' min recorded', px, 488 + ex, 19, t.dim);
+                cv.text(Math.round((end - start) / 60000) + (isUk() ? ' хв запису' : ' min recorded'), px, 488 + ex, 19, t.dim);
             } else cv.text('Waiting for fresh temperature samples', px + pw / 2, py + ph / 2 + 8, 24, t.dim, { align: 'center' });
-            G.panel(cv, t, 1004, 210, 572, 302, 'Mechatronics / converter');
+            G.panel(cv, t, 1004, 210, 572, 302, isUk() ? 'Мехатронік / ГДТ' : 'Mechatronics / converter');
             // its records' age (saved values show as such) in its title line
             cv.text(fit(cv, freshness(['6005', '601D', 'DA34', 'DA22', 'DB03']), 220, 19), 1558, 252, 19, t.dim, { align: 'right' });
             const win = values('DB03');
             const rows = [['EGS chip 1', tN(value('6005')) + ' ' + tU()], ['EGS chip 2', tN(value('601D')) + ' ' + tU()],
-                ['Engine speed', n(value('DA34')) + ' rpm'], ['Converter clutch', E.TCC[value('DA22')] || '--'],
-                ['Reported oil-service window', win.length === 2 ? tN(win[0]) + '..' + tN(win[1]) + ' ' + tU() : '--']];
+                ['Engine speed', n(value('DA34')) + (isUk() ? ' об/хв' : ' rpm')], ['Converter clutch', E.TCC[value('DA22')] || '--'],
+                ['Reported oil-service window', win.length === 2 ? tN(win[0]) + (isUk() ? '–' : '..') + tN(win[1]) + ' ' + tU() : '--']];
             rowList(cv, t, 1004, 572, 266, tableRow(266, rows.length), rows);
         }
         function clutches(cv, t) {
@@ -210,11 +223,11 @@ mgu.run({
             const head = 'Clutch fill adaptation / A - E';
             subtitle(cv, t, head, null);
             afterHead(cv, t, head, freshness(CLUTCH_DIDS), 1076);
-            cv.text('Pack ' + PACKS[pack] + ' / cold adaptation', 1126, 76, 24, t.text, { font: 'bold' });
+            cv.text(isUk() ? 'Пакет ' + PACKS[pack] + ' / холодна адаптація' : 'Pack ' + PACKS[pack] + ' / cold adaptation', 1126, 76, 24, t.text, { font: 'bold' });
             G.panel(cv, t, 24, 94, 1080, 418, 'Learned offsets');
             if (!cv.own) cv.text('Next item: next pack', 1086, 136, 19, t.dim, { align: 'right' });
             const cols = [{ label: 'Pack', w: 115 }, { label: 'Pressure mbar', w: 245, align: 'right' },
-                { label: 'Fast fill ms', w: 230, align: 'right' }, { label: 'Time eval.', w: 225, align: 'right' }, { label: 'Pressure eval.', w: 225, align: 'right' }];
+                { label: isUk() ? 'Шв. наповнення, мс' : 'Fast fill ms', w: 230, align: 'right' }, { label: 'Time eval.', w: 225, align: 'right' }, { label: 'Pressure eval.', w: 225, align: 'right' }];
             const rows = PACKS.map((p, i) => [{ text: p, color: i === pack ? BLUE : t.text, font: 'bold' }, signed(value('413A', i)),
                 signed(value('4140', i)), n(value('4130', i)), n(value('4131', i))]);
             // the selected pack's row (G.table's rows start 32 px under its top); where the kit runs the screen a row
@@ -337,7 +350,7 @@ mgu.run({
                     const y = Math.round(180 + row * (304 + ex) / 7), v = vs[i];
                     cv.fillRect(x + 14, y - 23, 474 * (E.finite(v) ? v / max : 0), 29, withAlpha(BLUE, 0.14));
                     cv.text(tRange(cat().ranges[i]) + ' ' + tU(), x + 18, y, 22, t.text);
-                    cv.text(E.finite(v) ? n(v / 3600, 2) + ' h' : '--', x + 356, y, 23, t.text, { align: 'right', font: 'num' });
+                    cv.text(E.finite(v) ? n(v / 3600, 2) + (isUk() ? ' год' : ' h') : '--', x + 356, y, 23, t.text, { align: 'right', font: 'num' });
                     cv.text(E.finite(v) && total ? n(v / total * 100, 1) + '%' : '--', x + 484, y, 19, t.dim, { align: 'right' });
                 }
             }
@@ -397,21 +410,21 @@ mgu.run({
                 // three panels side by side, their rows level: the converter clutch's learning, the gear engagement and
                 // release learning (a column each for D1, D2 and R), the EGS's own data
                 const w = 504, xs = [24, 548, 1072], top = 184, rh = tableRow(top, 4);
-                G.panel(cv, t, xs[0], 94, w, 418, 'Converter clutch');
-                G.panel(cv, t, xs[1], 94, w, 418, 'Gear engagement / release');
+                G.panel(cv, t, xs[0], 94, w, 418, isUk() ? 'Муфта блок. ГДТ' : 'Converter clutch');
+                G.panel(cv, t, xs[1], 94, w, 418, isUk() ? 'Увімкнення / вимкнення' : 'Gear engagement / release');
                 G.panel(cv, t, xs[2], 94, w, 418, 'EGS / oil service');
                 const list = (x, rows) => rowList(cv, t, x, w, top, rh, rows);
-                list(xs[0], [['Fast-fill correction', signed(value('41A0'), 1) + ' ms'], ['Fast-fill evaluations', n(value('41A1'))],
-                    ['Base-point adaptation', signed(value('41B3')) + ' mA'], ['Base-point evaluations', n(value('41B4'))]]);
+                list(xs[0], [['Fast-fill correction', signed(value('41A0'), 1) + (isUk() ? ' мс' : ' ms')], ['Fast-fill evaluations', n(value('41A1'))],
+                    ['Base-point adaptation', signed(value('41B3')) + (isUk() ? ' мА' : ' mA')], ['Base-point evaluations', n(value('41B4'))]]);
                 const dr = (label, d, fmt) => [{ text: label, color: t.dim }].concat([0, 1, 2].map((i) => fmt(value(d, i))));
                 G.table(cv, t, xs[1] + 18, 152, w - 36, [{ label: '', w: 252, size: 24 }, { label: 'D1', w: 72, align: 'right' },
                     { label: 'D2', w: 72, align: 'right' }, { label: 'R', w: 72, align: 'right' }],
                     [dr('Engage, mbar', '412F', signed), dr('Engage evaluations', '415F', n),
                         dr('Release, mbar', '41B0', signed), dr('Release evaluations', '41B1', n)], { rowH: rh, size: 30, headerSize: 18, middle: true });
                 const lt = value('6081'), win = values('DB03'), rpm = values('DB04');
-                list(xs[2], [['Operating time (no standby)', n(E.finite(lt) ? lt / 60 : null, 1) + ' h'], ['Stationary adaptations', n(value('6090'))],
-                    ['Oil-service temperature', win.length ? win.map((v) => tN(v)).join('..') + ' ' + tU() : '--'],
-                    ['Oil-service speed', rpm.length ? rpm.join('..') + ' rpm' : '--']]);
+                list(xs[2], [['Operating time (no standby)', n(E.finite(lt) ? lt / 60 : null, 1) + (isUk() ? ' год' : ' h')], ['Stationary adaptations', n(value('6090'))],
+                    ['Oil-service temperature', win.length ? win.map((v) => tN(v)).join(isUk() ? '–' : '..') + ' ' + tU() : '--'],
+                    ['Oil-service speed', rpm.length ? rpm.join(isUk() ? '–' : '..') + (isUk() ? ' об/хв' : ' rpm') : '--']]);
             } else if (detailMode === 1) {
                 const faults = demo() ? [] : reader.faults;
                 if (faults === null) cv.text('Waiting for an EGS fault-memory response', 800, 310 + ex / 2, 29, t.dim, { align: 'center' });
