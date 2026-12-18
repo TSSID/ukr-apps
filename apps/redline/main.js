@@ -411,6 +411,7 @@ async function runRedline(ctx) {
         const GRADE_FROM = 1500;
         const gradeOf = (rpm, sp, mode) => (mode === 'D' || mode === 'S' ? 'AUTO' : rpm < sp.rpm - GRADE_FROM ? 'CRUISE' : verdict(rpm, sp.rpm, sp.cold));
         const graded = (s) => s.verdict !== 'CRUISE' && s.verdict !== 'AUTO';
+        const gradeText = v => ({'COLD REV':'БЕЗ ПРОГРІВУ', CRUISE:'РІВНО', LIMITER:'ЛІМІТ', EARLY:'ЗАРАНО', LATE:'ЗАПІЗНО', 'SPOT ON':'ТОЧНО', AUTO:'АВТО'})[v] || G.nameCase(v);
         const VCOL = { 'SPOT ON': GREEN, EARLY: YELLOW, LATE: '#ff8a1a', LIMITER: '#ff2a2a', 'COLD REV': '#3d8bff', CRUISE: '#8a8f98', AUTO: '#8a8f98' };
 
         /*
@@ -674,7 +675,7 @@ async function runRedline(ctx) {
                 const lw2 = cv.text(String(lastShift.rpm), rx, 386, 52, t.text, { align: 'right', font: 'num' });
                 if (lastShift.from !== '?') cv.text(lastShift.from + ' > ' + lastShift.to, rx - lw2 - 14, 386, 22, t.dim, { align: 'right', font: 'bold' });
                 cv.roundRect(rx - 200, 404, 200, 38, 8, withAlpha(vc, age < 2500 ? 0.45 : 0.18));
-                cv.text(G.nameCase(lastShift.verdict), rx - 100, 431, 22, age < 2500 ? t.text : vc, { align: 'center', font: 'bold', spacing: 0.3 });
+                cv.text(gradeText(lastShift.verdict), rx - 100, 431, 22, age < 2500 ? t.text : vc, { align: 'center', font: 'bold', spacing: 0.3 });
             } else cv.text('--', rx, 386, 52, t.dim, { align: 'right', font: 'num' });
         }
 
@@ -692,7 +693,7 @@ async function runRedline(ctx) {
                 cv.text(String(s.rpm), 470, y, 28, t.text, { align: 'right', font: 'num' });
                 cv.text('/ ' + s.target, 480, y, 22, t.dim);
                 cv.roundRect(590, y - 26, 170, 34, 7, withAlpha(VCOL[s.verdict], 0.25));
-                cv.text(G.nameCase(s.verdict), 675, y - 1, 22, VCOL[s.verdict], { align: 'center', font: 'bold', spacing: 0.3 });
+                cv.text(gradeText(s.verdict), 675, y - 1, 18, VCOL[s.verdict], { align: 'center', font: 'bold', spacing: 0.3 });
             });
 
             const ap = G.panel(cv, t, 808, 44, 768, 468, 'Shift accuracy');
@@ -702,10 +703,10 @@ async function runRedline(ctx) {
             const cnt = (v) => aimed.filter((s) => s.verdict === v).length;
             const spot = cnt('SPOT ON');
             cv.text(n ? Math.round(spot / n * 100) + '%' : '--', 832, 199, 96, n ? GREEN : t.dim, { font: 'num' });
-            cv.text('Spot on  (' + n + ' graded)', 836, 235, 22, t.dim, { font: 'bold', spacing: 0.3 });
+            cv.text('Оцінено: ' + n, 836, 235, 22, t.dim, { font: 'bold', spacing: 0.3 });
             ['EARLY', 'SPOT ON', 'LATE', 'COLD REV', 'LIMITER'].forEach((v, i) => {
                 const y = 276 + Math.round(i * pitch), c = cnt(v), f = n ? c / n : 0;
-                cv.text(G.nameCase(v), 836, y + 22, 22, VCOL[v], { font: 'bold', spacing: 0.3 });
+                cv.text(gradeText(v), 836, y + 22, 17, VCOL[v], { font: 'bold', spacing: 0.3 });
                 cv.roundRect(990, y + 2, 460, 26, 6, t.track);
                 if (f > 0) cv.roundRect(990, y + 2, Math.max(12, 460 * f), 26, 6, VCOL[v]);
                 cv.text(String(c), 1540, y + 24, 26, t.text, { align: 'right', font: 'num' });
@@ -714,8 +715,8 @@ async function runRedline(ctx) {
             if (n) {
                 const ys = aimed.slice(0, 30).map((s) => s.rpm - s.target);
                 const avg = ys.reduce((a, b) => a + b, 0) / ys.length;
-                cv.text('Avg ' + (avg >= 0 ? '+' : '') + Math.round(avg) + ' rpm vs shift point', 1240, 199, 24, t.text, { align: 'center', font: 'bold' });
-                cv.text('Peak ' + Math.round(sessionRpm) + ' RPM  ·  ' + G.fmt(mph() ? peakSpeed / MPH : peakSpeed, 0) + (mph() ? ' mph' : ' km/h'), 1240, 235, 22, t.dim, { align: 'center', font: 'bold', spacing: 0.3 });
+                cv.text('Відхилення ' + (avg >= 0 ? '+' : '') + Math.round(avg) + ' об/хв', 1310, 199, 21, t.text, { align: 'center', font: 'bold' });
+                cv.text('Peak ' + Math.round(sessionRpm) + ' об/хв  ·  ' + G.fmt(mph() ? peakSpeed / MPH : peakSpeed, 0) + (mph() ? ' mph' : ' km/h'), 1240, 235, 22, t.dim, { align: 'center', font: 'bold', spacing: 0.3 });
             }
         }
 
@@ -1087,17 +1088,17 @@ async function runRedline(ctx) {
         };
         function drawLearned(cv, t) {
             // torque curve (full load), from the car's torque signal
-            const cp = G.panel(cv, t, 24, 44, 760, 468, 'Torque curve (full load)');
+            const cp = G.panel(cv, t, 24, 44, 760, 468, 'Момент за повного газу, ' + tqUnit()[1]);
             G.button(cv, t, 784 - 20 - 150, 56, 150, 40, 'Reset', () => { shiftMap.forget(); learnedView = null; return render(); }, { key: 'resetMap', confirm: true, color: t.warn });
             // the learned data changes every few seconds at most: read it once a second, not per frame
             if (!learnedView || Date.now() - learnedView.t > 1000) learnedView = { t: Date.now(), pts: shiftMap.curve(), table: shiftMap.table() };
             const tu = tqUnit(), tk = tu[0], ts = tu[2];
             const pts = learnedView.pts.filter((p) => p[0] >= 1000 && p[0] <= maxRpm()).map((p) => [p[0], p[1] * tk]), top = pts.reduce((m, p) => Math.max(m, p[1]), 0);
             G.chart(cv, t, 44, 116, 720, Math.max(200, cp.y + cp.h - 136), {
-                xMin: 1000, xMax: maxRpm(), xStep: 1000, xFmt: (v) => String(v / 1000), xUnit: 'x1000 rpm',
-                yMin: 0, yMax: Math.max(ts, Math.ceil(top / ts) * ts + ts / 2), yStep: tu[3], yUnit: tu[1], padTop: 22,
+                xMin: 1000, xMax: maxRpm(), xStep: 1000, xFmt: (v) => String(v / 1000), xUnit: '×1000 об/хв',
+                yMin: 0, yMax: Math.max(ts, Math.ceil(top / ts) * ts + ts / 2), yStep: tu[3], yUnit: '', padTop: 22, padRight: 72,
                 series: pts.length ? [{ pts: pts, color: t.accent, width: 3 }] : [],
-                empty: 'Nothing yet: full-throttle pulls, a few from low rpm, fill it in',
+                empty: 'Немає даних про розгін із повним газом',
             });
 
             // shift points and gear ratios, the redline and the reaction time
@@ -1105,8 +1106,8 @@ async function runRedline(ctx) {
             G.button(cv, t, 1576 - 20 - 170, 56, 170, 40, 'Reset all', () => { shiftMap.forget(); limiter.forget(); launch.forget(); if (hud) hud.resetLead(); learnedView = null; return render(); }, { key: 'resetAll', confirm: true, color: t.warn });
             const table = learnedView.table;
             let y = 130;
-            cv.text('Gear', 836, y, 18, t.dim, { font: 'bold', spacing: 0.3 });
-            cv.text('Shift at', 1080, y, 18, t.dim, { align: 'right', font: 'bold', spacing: 0.3 });
+            cv.text('Передача', 836, y, 18, t.dim, { font: 'bold', spacing: 0.3 });
+            cv.text('Об/хв', 1080, y, 18, t.dim, { align: 'right', font: 'bold', spacing: 0.3 });
             cv.text('RPM per km/h', 1300, y, 18, t.dim, { align: 'right', font: 'bold', spacing: 0.3 });
             for (let g = 1; g <= 7; g++) {
                 y += 28;
@@ -1117,21 +1118,21 @@ async function runRedline(ctx) {
                 cv.text(k ? k.toFixed(1) : pr.n ? 'learning ' + pr.n + '/' + pr.of : '--', 1300, y, k ? 22 : 18, k ? t.text : t.dim, { align: 'right', font: k ? 'num' : 'bold' });
             }
             // no shift point yet though ratios are known: the curve has to reach the redline
-            if (!Object.keys(table).length && shiftMap.ratio(1)) { cv.text('Shift points need full-throttle pulls up to the redline (' + redline() + ')', 836, y + 26, 15, t.dim); y += 18; }
+            if (!Object.keys(table).length && shiftMap.ratio(1)) { cv.text('Потрібні дані розгону до межі (' + redline() + ')', 836, y + 26, 15, t.dim); y += 18; }
             const lim = limiter.value(), lead = hud ? hud.learned() : null;
             y += 42;
             cv.fillRect(836, y - 30, 712, 1, withAlpha(t.tick, 0.6));
-            cv.text('Redline', 836, y, 20, t.dim, { font: 'bold', spacing: 0.3 });
-            cv.text(redline() + ' rpm  ·  ' + redlineSource(), 990, y, 20, t.text, { font: 'bold' });
+            cv.text('Межа', 836, y, 20, t.dim, { font: 'bold', spacing: 0.3 });
+            cv.text(redline() + ' об/хв  ·  ' + redlineSource(), 990, y, 20, t.text, { font: 'bold' });
             if (!lim && !manualRedline() && settings.get('learnRedline') !== false) {
                 const p = limiter.waiting();
-                cv.text(p ? '1 of 2 limiter hits seen (' + p + ' rpm): one more, held half a second, oil warm'
-                    : 'learns after two hits of the limiter, each held half a second, oil warm', 990, y + 20, 15, p ? t.text : t.dim);
+                cv.text(p ? '1 із 2 (' + p + ' об/хв). Ще раз на 0,5 с із теплою оливою'
+                    : 'Прогріта олива, 2 спрацювання по 0,5 с', 990, y + 20, 15, p ? t.text : t.dim);
             }
             G.button(cv, t, 1576 - 20 - 120, y - 28, 120, 36, 'Reset', () => { limiter.forget(); return render(); }, { key: 'resetRedline', confirm: true, color: t.warn });
             y += 42;
-            cv.text('Reaction', 836, y, 20, t.dim, { font: 'bold', spacing: 0.3 });
-            cv.text(lead ? lead.ms + ' ms early  ·  ' + (lead.auto ? 'learned from ' + lead.shifts + ' shifts' : 'set by hand') : '--', 990, y, 20, t.text, { font: 'bold' });
+            cv.text('Реакція', 836, y, 20, t.dim, { font: 'bold', spacing: 0.3 });
+            cv.text(lead ? lead.ms + ' мс до зміни  ·  ' + (lead.auto ? 'замірів: ' + lead.shifts : 'вручну') : '--', 990, y, 20, t.text, { font: 'bold' });
 
             G.button(cv, t, 1576 - 20 - 120, y - 28, 120, 36, 'Reset', () => { if (hud) hud.resetLead(); return render(); }, { key: 'resetLead', confirm: true, color: t.warn });
             // what Redline has found this car to be: its engine (hybrid once it has shown a high-voltage

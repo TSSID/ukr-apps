@@ -32,12 +32,12 @@ const GO_COL = '#2fd27a';
 /* ---------- Shifts ---------- */
 function shiftsPage(cv, t, s) {
     const pg = s.perGear;
-    G.panel(cv, t, 24, 44, 760, 468, 'How long each gear change takes');
-    if (!pg.length) cv.text('No shifts measured yet: pull through the gears.', 48, 140, 21, t.dim);
+    G.panel(cv, t, 24, 44, 760, 468, 'Тривалість перемикань');
+    if (!pg.length) cv.text('Ще немає даних про перемикання.', 48, 140, 21, t.dim);
     else {
         const n = pg.length, ymax = Math.max(300, Math.ceil(Math.max.apply(null, pg.map((p) => p.avgMs)) / 100) * 100 + 100);
         const c = G.chart(cv, t, 40, 100, 728, 218, { padTop: 26, xMin: 0, xMax: n, xStep: n, xFmt: () => '', yMin: 0, yMax: ymax, series: [] });
-        cv.text('ms', c.px - 8, c.py - 16, 14, t.dim, { align: 'right', font: 'bold' });
+        cv.text('мс', c.px - 8, c.py - 16, 14, t.dim, { align: 'right', font: 'bold' });
         const slot = c.pw / n, bw = Math.min(46, slot * 0.32);
         pg.forEach((p, i) => {
             const cx = c.px + slot * (i + 0.5);
@@ -48,26 +48,26 @@ function shiftsPage(cv, t, s) {
             });
             cv.text(p.from + ' > ' + p.to, cx, c.py + c.ph + 22, 18, t.text, { align: 'center', font: 'bold' });
         });
-        cv.roundRect(500, 76, 14, 14, 3, t.accent); cv.text('average', 520, 89, 16, t.dim);
-        cv.roundRect(600, 76, 14, 14, 3, GO_COL); cv.text('best (fastest 10 %)', 620, 89, 16, t.dim);
+        cv.roundRect(500, 76, 14, 14, 3, t.accent); cv.text('середнє', 520, 89, 16, t.dim);
+        cv.roundRect(600, 76, 14, 14, 3, GO_COL); cv.text('топ 10 %', 620, 89, 16, t.dim);
         // the rpm drop per change
-        cv.text('RPM drop at each change', 48, 372, 14, t.dim, { font: 'bold', spacing: 0.3 });
+        cv.text('Падіння обертів після перемикання', 48, 372, 14, t.dim, { font: 'bold', spacing: 0.3 });
         const dmax = Math.max.apply(null, pg.map((p) => p.avgDrop)) || 1;
         pg.forEach((p, i) => {
             const y = 386 + i * Math.min(22, 100 / n), w = 520 * p.avgDrop / dmax;
             cv.text(p.from + ' > ' + p.to, 48, y + 14, 15, t.dim);
             cv.roundRect(110, y + 2, Math.max(4, w), 14, 4, withAlpha(gc(p.to), 0.85));
-            cv.text(sp(p.avgDrop) + ' rpm, ' + p.n + 'x', 120 + w, y + 14, 15, t.text);
+            cv.text(sp(p.avgDrop) + ' об/хв, ' + p.n + 'x', 120 + w, y + 14, 15, t.text);
         });
     }
-    G.panel(cv, t, 800, 44, 776, 468, 'Last shifts (' + s.shifts.length + ')');
-    const rows = s.shifts.slice(0, 8).map((x) => [when(x.at), { text: x.from + ' > ' + x.to, color: gc(x.to) }, ms10(x.ms) + ' ms',
-        sp(x.rpmBefore) + ' > ' + sp(x.rpmAfter), Math.round(x.kmh || 0) + ' km/h', isNum(x.gDip) ? x.gDip.toFixed(2) + ' g' : '--']);
-    G.table(cv, t, 820, 104, 740, [{ label: 'When', w: 150 }, { label: 'Change', w: 90, font: 'bold' }, { label: 'Took', w: 100, align: 'right' },
-        { label: 'rpm', w: 190, align: 'right' }, { label: 'Speed', w: 110, align: 'right' }, { label: 'Lowest g', w: 100, align: 'right' }], rows,
-    { rowH: 40, size: 19, empty: 'None yet' });
+    G.panel(cv, t, 800, 44, 776, 468, 'Останні перемикання (' + s.shifts.length + ')');
+    const rows = s.shifts.slice(0, 8).map((x) => [when(x.at), { text: x.from + ' > ' + x.to, color: gc(x.to) }, ms10(x.ms) + ' мс',
+        sp(x.rpmBefore) + ' > ' + sp(x.rpmAfter), Math.round(x.kmh || 0) + ' км/год', isNum(x.gDip) ? x.gDip.toFixed(2) + ' g' : '--']);
+    G.table(cv, t, 820, 104, 740, [{ label: 'When', w: 150 }, { label: 'Зміна', w: 90, font: 'bold' }, { label: 'Час', w: 100, align: 'right' },
+        { label: 'Об/хв', w: 190, align: 'right' }, { label: 'Speed', w: 110, align: 'right' }, { label: 'Мін. g', w: 100, align: 'right' }], rows,
+    { rowH: 40, size: 17, empty: 'None yet' });
     // counted: gear changes up while the engine pulls (more than the setting's Nm, or 0.08 g)
-    cv.text('Counted: upshifts under load (over ' + s.minTorque + ' Nm or 0.08 g). Times from the car\'s signals: a guide.', 820, 496, 15, t.dim);
+    cv.text('Підвищення передачі (понад ' + s.minTorque + ' Н·м або 0,08 g). Час орієнтовний.', 820, 496, 15, t.dim);
     // Clear (pressed twice) where the page has its own buttons (GPU renderer); the ratios stay
     if (s.clear) G.button(cv, t, 1396, 54, 164, 34, 'Clear', s.clear, { confirm: true, key: 'redline-lab-clear' });
 }
@@ -144,7 +144,7 @@ function kickPage(cv, t, s) {
         // average and best per mode
         const n = modes.length, ymax = Math.max(400, Math.ceil(Math.max.apply(null, done.map((m) => m.avgMs).concat([0])) / 100) * 100 + 100);
         const c = G.chart(cv, t, 40, 166, 728, 180, { padTop: 22, xMin: 0, xMax: n, xStep: n, xFmt: () => '', yMin: 0, yMax: ymax, series: [] });
-        cv.text('ms', c.px - 8, c.py - 12, 14, t.dim, { align: 'right', font: 'bold' });
+        cv.text('мс', c.px - 8, c.py - 12, 14, t.dim, { align: 'right', font: 'bold' });
         const slot = c.pw / n, bw = Math.min(46, slot * 0.3);
         modes.forEach((m, i) => {
             const cx = c.px + slot * (i + 0.5);
@@ -157,16 +157,16 @@ function kickPage(cv, t, s) {
             cv.text(MODE_NAME[m.mode], cx, c.py + c.ph + 20, 17, t.text, { align: 'center', font: 'bold' });
             if (m.held) cv.text(m.held + 'x held', cx, c.py + c.ph + 40, 14, t.warn, { align: 'center' });
         });
-        cv.text('full: average   faded: best (fastest 10 %)', 768, 190, 14, t.dim, { align: 'right' });
+        cv.text('full: average   faded: топ 10 %', 768, 190, 14, t.dim, { align: 'right' });
         // the newest downshift as a timeline: the kick, rpm starts to rise, the lower gear
         const k = kicks.find((x) => x.kind === 'down' && isNum(x.doneMs));
         if (k) {
             const x0 = 64, w = 680, y = 448, full = Math.max(600, Math.ceil(k.doneMs / 200) * 200 + 200), X = (ms) => x0 + w * ms / full;
-            cv.text('Newest: ' + (MODE_NAME[k.mode] || '') + ', ' + gearsOf(k) + ' at ' + k.kmh + ' km/h', 48, 410, 14, t.dim, { font: 'bold', spacing: 0.3 });
+            cv.text('Newest: ' + (MODE_NAME[k.mode] || '') + ', ' + gearsOf(k) + ' at ' + k.kmh + ' км/год', 48, 410, 14, t.dim, { font: 'bold', spacing: 0.3 });
             cv.roundRect(x0, y - 6, w, 12, 6, withAlpha(t.track, 0.7));
             if (isNum(k.startMs)) cv.roundRect(x0, y - 6, X(k.startMs) - x0, 12, 6, withAlpha(t.warn, 0.7));
             cv.roundRect(isNum(k.startMs) ? X(k.startMs) : x0, y - 6, X(k.doneMs) - (isNum(k.startMs) ? X(k.startMs) : x0), 12, 6, MODE_COL[k.mode] || t.accent);
-            [[0, 'kick'], [k.startMs, 'revs start rising'], [k.doneMs, 'in gear ' + k.to + ': ' + ms10(k.doneMs) + ' ms']].forEach(([ms, l], i) => {
+            [[0, 'kick'], [k.startMs, 'revs start rising'], [k.doneMs, 'in gear ' + k.to + ': ' + ms10(k.doneMs) + ' мс']].forEach(([ms, l], i) => {
                 if (!isNum(ms)) return;
                 cv.fillRect(X(ms) - 1, y - 14, 3, 28, t.text);
                 cv.text(l, X(ms), y + 34, 15, i === 2 ? t.text : t.dim, { align: i === 0 ? 'left' : i === 2 ? 'right' : 'center' });
@@ -175,8 +175,8 @@ function kickPage(cv, t, s) {
     }
     G.panel(cv, t, 800, 44, 776, 468, 'Last kickdowns (' + kicks.length + ')');
     const rows = kicks.slice(0, 8).map((k) => [when(k.at), { text: MODE_NAME[k.mode || 'other'], color: MODE_COL[k.mode || 'other'] },
-        { text: gearsOf(k), color: k.kind === 'held' ? t.warn : t.text }, isNum(k.startMs) ? ms10(k.startMs) + ' ms' : '--', isNum(k.doneMs) ? ms10(k.doneMs) + ' ms' : '--',
-        k.kmh + ' km/h', isNum(k.gb) ? k.gb + ' °C' : '--']);
+        { text: gearsOf(k), color: k.kind === 'held' ? t.warn : t.text }, isNum(k.startMs) ? ms10(k.startMs) + ' мс' : '--', isNum(k.doneMs) ? ms10(k.doneMs) + ' мс' : '--',
+        k.kmh + ' км/год', isNum(k.gb) ? k.gb + ' °C' : '--']);
     G.table(cv, t, 820, 104, 740, [{ label: 'When', w: 130 }, { label: 'Mode', w: 120, font: 'bold' }, { label: 'Gears', w: 90 }, { label: 'Revs up', w: 90, align: 'right' },
         { label: 'New gear', w: 100, align: 'right' }, { label: 'Speed', w: 100, align: 'right' }, { label: 'Gearbox', w: 110, align: 'right' }], rows,
     { rowH: 40, size: 18, empty: 'None yet' });
@@ -193,7 +193,7 @@ function coldPage(cv, t, s) {
     const tmin = 0, tmax = 120, ymax = Math.max(300, Math.ceil(Math.max.apply(null, shifts.map((x) => x.ms).concat([0])) / 100) * 100 + 100);
     const c = G.chart(cv, t, 40, 100, 968, 350, { padTop: 22, xMin: tmin, xMax: tmax, xStep: 20, xUnit: '°C', yMin: 0, yMax: ymax, series: [],
         empty: shifts.length ? null : 'No shift with a gearbox oil temperature yet' });
-    cv.text('ms', c.px - 8, c.py - 12, 14, t.dim, { align: 'right', font: 'bold' });
+    cv.text('мс', c.px - 8, c.py - 12, 14, t.dim, { align: 'right', font: 'bold' });
     BANDS.forEach((b) => {
         const a = c.X(Math.max(tmin, b[1])), z = c.X(Math.min(tmax, b[2]));
         cv.fillRect(a, c.py, z - a, c.ph, withAlpha(BAND_COL[b[0]], 0.07));

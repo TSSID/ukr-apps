@@ -249,7 +249,7 @@ mgu.run({
             if (e.state === 'ready') { big = 'Ready'; col = GO; }
             else if (e.state === 'off') { big = 'Engine off'; col = t.dim; right = 'electric driving'; }
             else if (e.state === 'stalled') { big = 'Not warming'; col = t.warn; right = 'drive to warm up'; }
-            else if (e.state === 'warming') { big = e.min > 60 ? '>60' : '~' + Math.max(1, Math.round(e.min)); unit = 'min'; }
+            else if (e.state === 'warming') { big = e.min > 60 ? '>60' : '~' + Math.max(1, Math.round(e.min)); unit = 'хв'; }
             else { big = '--'; col = t.dim; }
             // the large number font has digits and a few letters only: words in bold, minutes in num + 'min'
             const bw = cv.text(big, 952, y + 50, unit ? 52 : 40, col, { font: unit || big === '--' ? 'num' : 'bold', spacing: unit ? 0 : 0.3 });
@@ -291,7 +291,7 @@ mgu.run({
             if (e.state === 'ready') { big = 'Ready'; col = GO; }
             else if (e.state === 'off') { big = 'Engine off'; col = t.dim; }
             else if (e.state === 'stalled') { big = 'Not warming'; col = t.warn; }
-            else if (e.state === 'warming') { big = e.min > 60 ? '>60' : '~' + Math.max(1, Math.round(e.min)); unit = 'min'; }
+            else if (e.state === 'warming') { big = e.min > 60 ? '>60' : '~' + Math.max(1, Math.round(e.min)); unit = 'хв'; }
             else { big = '--'; col = t.dim; }
             const ux = unit ? 1552 - cv.textWidth(unit, 24) : 1552;
             cv.text(big, unit ? ux - 8 : 1552, y + 22, unit ? 44 : 32, col, { align: 'right', font: unit || big === '--' ? 'num' : 'bold', spacing: unit ? 0 : 0.3 });
@@ -358,33 +358,33 @@ mgu.run({
                 const gentleNow = G.isNum(d.rpm) && d.rpm < GENTLE_RPM;
                 // the oil warm-up stays visible as one line
                 const eo = eta('oil', d.oil, warm, d);
-                const line = eo.state === 'ready' ? 'Oil warm' : eo.state === 'warming' ? 'Oil ready in ~' + Math.max(1, Math.round(eo.min)) + ' min'
+                const line = eo.state === 'ready' ? 'Oil warm' : eo.state === 'warming' ? 'До прогріву оливи ~' + Math.max(1, Math.round(eo.min)) + ' хв'
                     : eo.state === 'off' ? 'Engine off - oil not warming' : eo.state === 'stalled' ? 'Oil not warming' : '';
                 cv.text(line, 952, 170, 24, eo.state === 'ready' ? GO : t.dim, { font: 'bold' });
                 cv.text('Cool-down left', 952, 210, 22, t.dim, { font: 'bold', spacing: 0.3 });
                 const lw = cv.text(left > 0 ? String(Math.ceil(left)) : '0', 952, 289, 80, left > 0 ? t.text : GO, { font: 'num' });
-                cv.text('s', 962 + lw, 289, 30, t.dim);
+                cv.text('с', 962 + lw, 289, 30, t.dim);
                 // no temperature is read for it: it grows with the time above HARD_RPM / HARD_KW (issue #235)
-                cv.text('estimate from rpm and power', 1552, 210, 20, t.dim, { align: 'right' });
-                cv.text(left > 0 ? (gentleNow ? 'keep it gentle' : 'paused - stay under ' + GENTLE_RPM + ' rpm') : 'done', 1552, 262, 24, left > 0 && !gentleNow ? t.warn : t.text, { align: 'right', font: 'bold' });
+                cv.text('За обертами й потужністю', 1552, 210, 20, t.dim, { align: 'right' });
+                cv.text(left > 0 ? (gentleNow ? 'keep it gentle' : 'Пауза: до ' + GENTLE_RPM + ' об/хв') : 'done', 1552, 262, 24, left > 0 && !gentleNow ? t.warn : t.text, { align: 'right', font: 'bold' });
                 const f = needS ? G.clamp(cool / needS, 0, 1) : 1;
                 cv.roundRect(952, 303, 600, 12, 6, t.track);
                 if (f > 0) cv.rampRect(952, 303, Math.max(12, 600 * f), 12, 6, [t.warn, GO], 952, 600);
             } else if (hasGb) {
-                etaLine(cv, t, 166, 'Oil ready in', eta('oil', d.oil, warm, d), warm);
-                etaLine(cv, t, 226, 'Coolant ready in', eta('coolant', d.coolant, warmC, d), warmC);
-                etaLine(cv, t, 286, 'Gearbox ready in', eta('gearbox', gb, warmG, d), warmG);
+                etaLine(cv, t, 166, 'ОЛИВА ПРОГРІЄТЬСЯ ЗА', eta('oil', d.oil, warm, d), warm);
+                etaLine(cv, t, 226, 'АНТИФРИЗ ПРОГРІЄТЬСЯ ЗА', eta('coolant', d.coolant, warmC, d), warmC);
+                etaLine(cv, t, 286, 'КПП ПРОГРІЄТЬСЯ ЗА', eta('gearbox', gb, warmG, d), warmG);
             } else {
-                etaRow(cv, t, 170, 'Oil ready in', eta('oil', d.oil, warm, d), warm);
-                etaRow(cv, t, 255, 'Coolant ready in', eta('coolant', d.coolant, warmC, d), warmC);
+                etaRow(cv, t, 170, 'ОЛИВА ПРОГРІЄТЬСЯ ЗА', eta('oil', d.oil, warm, d), warm);
+                etaRow(cv, t, 255, 'АНТИФРИЗ ПРОГРІЄТЬСЯ ЗА', eta('coolant', d.coolant, warmC, d), warmC);
             }
 
             // ---- safe rev limit (always) + trend
             const red = engine.redline(), fl = lim ? lim / red : 0;
-            cv.text('Safe rev limit', 952, 350, 22, t.dim, { font: 'bold', spacing: 0.3 });
-            cv.text(lim ? lim + ' rpm' : '---- rpm', 1552, 352, 26, ready ? GO : t.text, { align: 'right', font: 'bold' });
-            cv.roundRect(1160, 340, 230, 8, 4, t.track);
-            if (fl > 0) cv.roundRect(1160, 340, 230 * fl, 8, 4, ready ? GO : col);
+            cv.text('МЕЖА ОБЕРТІВ', 952, 350, 22, t.dim, { font: 'bold', spacing: 0.3 });
+            cv.text(lim ? lim + ' об/хв' : '---- rpm', 1552, 352, 26, ready ? GO : t.text, { align: 'right', font: 'bold' });
+            cv.roundRect(1160, 340, 206, 8, 4, t.track);
+            if (fl > 0) cv.roundRect(1160, 340, 206 * fl, 8, 4, ready ? GO : col);
 
             // trend: last minutes (steady clock, see mono) + up to 5 min projected; nothing is drawn outside the graph
             // (it grows with the status panel where that goes on down to the screen's bottom)
@@ -395,7 +395,7 @@ mgu.run({
             const lo = 0, hi = 140;
             const X = (ts) => nowX - ((now0 - ts) / span) * (gw - 90), Y = (c) => gy + gh - (G.clamp(c, lo, hi) - lo) / (hi - lo) * gh;
             cv.fillRect(gx, gy - 20, 22, 4, t.oil || t.accent); cv.text('Oil', gx + 30, gy - 11, 20, t.dim, { font: 'bold' });
-            cv.fillRect(gx + 100, gy - 20, 22, 4, t.cold); cv.text('Coolant', gx + 130, gy - 11, 20, t.dim, { font: 'bold' });
+            cv.fillRect(gx + 100, gy - 20, 22, 4, t.cold); cv.text('Антифриз', gx + 130, gy - 11, 20, t.dim, { font: 'bold' });
             if (hasGb) { cv.fillRect(gx + 250, gy - 20, 22, 4, GEAR_C); cv.text('Gearbox', gx + 280, gy - 11, 20, t.dim, { font: 'bold' }); }
             cv.fillRect(gx, Y(warm), gw, 1, withAlpha(GO, 0.5));
             cv.text(String(Math.round(T(warm))), gx + gw + 4, Y(warm) + 7, 20, GO);
@@ -437,7 +437,7 @@ mgu.run({
         }
         function readyText(d) {
             const e = eta('oil', d.oil, settings.get('warmOil'), d);
-            return e.state === 'ready' ? 'oil warm' : e.state === 'warming' ? 'ready in ~' + Math.max(1, Math.round(e.min)) + ' min'
+            return e.state === 'ready' ? 'oil warm' : e.state === 'warming' ? 'ready in ~' + Math.max(1, Math.round(e.min)) + ' хв'
                 : e.state === 'off' ? 'engine off' : e.state === 'stalled' ? 'not warming' : '';
         }
         function widgetCells(inst) {
@@ -492,7 +492,7 @@ mgu.run({
             };
             colm(x0, 'Coolant', G.isNum(d.coolant) ? Math.round(T(d.coolant)) + tU() : '--', G.isNum(d.coolant) ? t.text : t.dim);
             if (G.isNum(gb)) colm((x0 + x1) / 2, 'Gearbox', Math.round(T(gb)) + tU(), gb > GEAR_HOT ? t.crit : t.text, 'center');
-            colm(x1, 'Rev limit', lim ? lim + ' rpm' : '--', t.text, 'right');
+            colm(x1, 'Rev limit', lim ? lim + ' об/хв' : '--', t.text, 'right');
             return cv.canvas;
         }
         if (ctx.widget) {
