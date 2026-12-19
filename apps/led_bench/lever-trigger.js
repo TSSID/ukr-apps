@@ -11,7 +11,7 @@ const DEFAULTS=Object.freeze({
  armOffMs:1000,    // OFF must be stable this long before a pulse counts
  minOnMs:0,        // change-notified signal; very short pulses still count
  maxOnMs:1500,     // longer ON = sustained high beam, never a trigger
- settleOffMs:400,  // OFF after release must persist before firing
+ settleOffMs:0,    // The release event itself confirms OFF on the bench.
  cooldownMs:5000,  // after a run ends, before the detector re-arms
  staleMs:2500,     // same freshness limit as the manual flash guard
 });
@@ -110,8 +110,9 @@ class LeverTrigger {
     this.record('release',{onMs:this.lastPulseMs,signalAt:new Date(statusAt).toISOString()});
     if(this.lastPulseMs>o.maxOnMs){this.rejected++;this.record('rejected',{onMs:this.lastPulseMs,why:'too long at release'});this.reset('Ignored: high beam held; re-arming',false);return false;}
     if(this.lastPulseMs<0||this.lastPulseMs<o.minOnMs){this.rejected++;this.record('rejected',{onMs:this.lastPulseMs,why:'too short'});this.state='armed';this.lastReason='Ignored: pulse below minimum';return false;}
-    this.state='released';this.releasedAt=statusAt;this.lastReason='Released; confirming OFF';
-    return false;
+    this.releasedAt=statusAt;
+    if(o.settleOffMs>0){this.state='released';this.lastReason='Released; confirming OFF';return false;}
+    // Fall through on the same OFF event, before the next polling tick.
    case 'released':
     if(status==='EIN'){this.rejected++;this.record('rejected',{why:'second pulse before settle'});this.reset('Ignored: repeated pulse; re-arming',false);return false;}
     if(t-this.releasedAt<o.settleOffMs)return false;

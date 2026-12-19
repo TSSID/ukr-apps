@@ -10,7 +10,7 @@ const Release=require('./release-status');
 const Timing=require('./timing');
 const {LeverTrigger,LeverObservation}=require('./lever-trigger');
 const ua=require('./uk');
-const VERSION='0.1.0';
+const VERSION='0.1.1';
 mgu.run({async start(ctx){
  const {ui,settings,log}=ctx, capture=new Capture(),reader=new Reader(ctx.signals,log);
  const monitor=new Monitor(Date.now,ctx.app&&ctx.app.startReason);
@@ -108,7 +108,7 @@ mgu.run({async start(ctx){
  const leverScreenOk=()=>!serviceVisible()&&leverForeground();
  const leverEnabled=()=>settings.get('leverTrigger')===true&&leverScreenOk()&&lightProviderAvailable()&&lever.rangeValid;
  const leverAllowed=()=>!guard.reason()&&fastIntervalAllowed()&&!closing&&settings.get('manualFlash')===true&&leverEnabled()&&!pending&&!capture.active&&!flash.running&&!isLocked();
- const feedLever=()=>{const fired=lever.update(lastCombined,lastLightAt,leverAllowed());persistBackground();if(fired)startFlash('lever').catch(e=>{lastError=String(e.message||e);log.warn(lastError);update()});};
+ const feedLever=()=>{const fired=lever.update(lastCombined,lastLightAt,leverAllowed());if(fired)startFlash('lever').catch(e=>{lastError=String(e.message||e);log.warn(lastError);update()});persistBackground();};
  async function startFlash(source){
    if(pending||capture.active||flash.running){if(source==='lever')lever.runEnded();throw Error('Another operation in progress');}
    lever.runStarted();
@@ -300,7 +300,7 @@ mgu.run({async start(ctx){
  ui.onVisible(()=>{if(mainVisible())monitor.seeMain();else if(!runScreenAllowed())flash.cancel();persistBackground();if((capture.active||pending&&!flash.running)&&!ui.isVisible('ADVANCED'))stop('Left advanced tests');update()});
  if(ctx.app&&ctx.app.on)ctx.app.on('shutdown',()=>{closing=true;flash.cancel();stop('Shutdown')});
  process.on('SIGTERM',()=>{closing=true;flash.cancel();stop('Shutdown');if(flashTask){const timer=setTimeout(()=>process.exit(1),10000);flashTask.catch(()=>{}).then(()=>{clearTimeout(timer);process.exit(0)});}else process.exit(0)});
- guard.init(ctx.signals,log,v=>{lastCombined=v&&v.statusMainBeam_headlightFlasher;lastLightAt=Date.now();leverObservation.observe(lastCombined,lastLightAt);observeBackground();capture.status(v);feedLever();if(ui.isVisible('DIAGNOSTICS'))update()}).catch(e=>log.warn(String(e)));
+ guard.init(ctx.signals,log,v=>{lastCombined=v&&v.statusMainBeam_headlightFlasher;lastLightAt=Date.now();leverObservation.observe(lastCombined,lastLightAt);capture.status(v);feedLever();observeBackground();if(ui.isVisible('DIAGNOSTICS'))update()}).catch(e=>log.warn(String(e)));
  reader.init().catch(e=>log.warn(String(e)));
  setInterval(()=>{tick().catch(e=>log.warn(String(e)))},250);
  update();
