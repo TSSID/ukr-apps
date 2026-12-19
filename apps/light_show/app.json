@@ -1,0 +1,71 @@
+{
+  "id": "light_show",
+  "title": "Світлове шоу",
+  "description": "Світлові шоу для BMW G-серії. Сканування авто, світлодіоди фар і вогні блока кузова, ефекти, 3D-модель та пульт на телефоні через QR-код. Лише на стоянці в режимі P.",
+  "version": "0.4.10",
+  "vendor": "custom",
+  "loggingId": "OAL9",
+  "iconGlyph": "LS",
+  "cpuLimit": 60,
+  "signals": {
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs",
+      "statusLightStatus": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Світлове шоу",
+      "buttons": [
+        [
+          "BTN_START",
+          "Запуск"
+        ],
+        [
+          "BTN_STOP",
+          "Зупинити"
+        ],
+        [
+          "BTN_PAGE",
+          "Далі"
+        ],
+        [
+          "BTN_FOCUS_BACK",
+          "Попередній пункт"
+        ],
+        [
+          "BTN_FOCUS_NEXT",
+          "Наступний пункт"
+        ],
+        [
+          "BTN_FOCUS_SELECT",
+          "Вибрати"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "flmCommOff",
+      "label": "Тест ігнорування повідомлень шини фарами (28 02 01)",
+      "type": "bool",
+      "default": false
+    }
+  ],
+  "showRepoCredits": false
+}
