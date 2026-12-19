@@ -1,0 +1,433 @@
+{
+  "id": "led_bench",
+  "title": "LED-стенд",
+  "description": "Тест FLM на стоянці в P. Один запуск — один цикл. Інтервал 2 мс є запитом, фактичний час залежить від FLM. Не запускайте разом зі Стробоскопами.",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "loggingId": "ULB1",
+  "iconGlyph": "LF",
+  "showRepoCredits": false,
+  "signals": {
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs",
+      "statusLightStatus": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    }
+  },
+  "settings": [
+    {
+      "key": "manualFlash",
+      "label": "Дозволити спалахи",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "pattern",
+      "label": "Режим спалахів",
+      "type": "choice",
+      "default": "triple",
+      "options": [
+        [
+          "alternate",
+          "Почергово"
+        ],
+        [
+          "double",
+          "Подвійні"
+        ],
+        [
+          "triple",
+          "Потрійні"
+        ],
+        [
+          "together",
+          "Одночасно"
+        ]
+      ]
+    },
+    {
+      "key": "interval",
+      "label": "Інтервал спалахів",
+      "type": "choice",
+      "default": "100",
+      "options": [
+        [
+          "2",
+          "2 мс (експеримент)"
+        ],
+        [
+          "20",
+          "20 мс (швидко)"
+        ],
+        [
+          "40",
+          "40 мс (швидко)"
+        ],
+        [
+          "60",
+          "60 мс (швидко)"
+        ],
+        [
+          "80",
+          "80 мс (швидко)"
+        ],
+        [
+          "100",
+          "100 мс"
+        ],
+        [
+          "150",
+          "150 мс"
+        ],
+        [
+          "200",
+          "200 мс"
+        ],
+        [
+          "300",
+          "300 мс"
+        ],
+        [
+          "500",
+          "500 мс"
+        ],
+        [
+          "1000",
+          "1000 мс"
+        ]
+      ]
+    },
+    {
+      "key": "fastTest",
+      "label": "Швидкий режим (ШІМ 0)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "leverTrigger",
+      "label": "Запуск важелем дальнього світла",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "leverMinMs",
+      "label": "Мін. час утримання",
+      "type": "choice",
+      "default": "0",
+      "options": [
+        [
+          "0",
+          "0 мс (без обмеження)"
+        ],
+        [
+          "250",
+          "0.25 с"
+        ],
+        [
+          "500",
+          "0.5 с"
+        ],
+        [
+          "750",
+          "0.75 с"
+        ],
+        [
+          "1000",
+          "1.0 с"
+        ],
+        [
+          "1250",
+          "1.25 с"
+        ],
+        [
+          "1500",
+          "1.5 с"
+        ]
+      ]
+    },
+    {
+      "key": "leverMaxMs",
+      "label": "Макс. час утримання",
+      "type": "choice",
+      "default": "1500",
+      "options": [
+        [
+          "250",
+          "0.25 с"
+        ],
+        [
+          "500",
+          "0.5 с"
+        ],
+        [
+          "750",
+          "0.75 с"
+        ],
+        [
+          "1000",
+          "1.0 с"
+        ],
+        [
+          "1250",
+          "1.25 с"
+        ],
+        [
+          "1500",
+          "1.5 с"
+        ],
+        [
+          "1750",
+          "1.75 с"
+        ],
+        [
+          "2000",
+          "2.0 с"
+        ]
+      ]
+    },
+    {
+      "key": "enabled",
+      "label": "Діагностика без керування фарами",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "backgroundMonitor",
+      "label": "Фоновий моніторинг",
+      "type": "bool",
+      "default": true,
+      "hidden": true
+    }
+  ],
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "menu",
+      "title": "LED-стенд",
+      "items": [
+        [
+          "text3",
+          "FLASH_CONFIG",
+          "Параметри спалахів"
+        ],
+        [
+          "button",
+          "BTN_FLASH",
+          "Запустити спалахи"
+        ],
+        [
+          "button",
+          "BTN_FLASH_STOP",
+          "Зупинити"
+        ],
+        [
+          "text3",
+          "FLASH_STATUS",
+          "Готово"
+        ],
+        [
+          "button",
+          "BTN_RECOVER",
+          "Відновити штатне світло"
+        ],
+        [
+          "button",
+          "BTN_OPTIONS",
+          "Налаштування"
+        ]
+      ]
+    },
+    {
+      "name": "OPTIONS",
+      "kind": "menu",
+      "title": "LED-стенд · Налаштування",
+      "settings": true,
+      "items": [
+        [
+          "text3",
+          "LEVER_RANGE_STATUS",
+          "Час утримання важеля"
+        ],
+        [
+          "button",
+          "BTN_DIAG",
+          "Сервіс і діагностика"
+        ],
+        [
+          "button",
+          "BTN_OPTIONS_BACK",
+          "Назад"
+        ]
+      ]
+    },
+    {
+      "name": "DIAGNOSTICS",
+      "kind": "menu",
+      "title": "LED-стенд · Сервіс",
+      "items": [
+        [
+          "text3",
+          "DIAG_STATE",
+          "Стан служби"
+        ],
+        [
+          "text3",
+          "DIAG_RESULT",
+          "Остання дія"
+        ],
+        [
+          "text3",
+          "DIAG_LEVER",
+          "Сигнал і час утримання"
+        ],
+        [
+          "button",
+          "BTN_LOGS",
+          "Журнал діагностики"
+        ],
+        [
+          "button",
+          "BTN_SAVE",
+          "Зберегти звіт"
+        ],
+        [
+          "button",
+          "BTN_ADVANCED",
+          "Додаткові тести"
+        ],
+        [
+          "button",
+          "BTN_BACK",
+          "Назад"
+        ]
+      ]
+    },
+    {
+      "name": "LOGS",
+      "kind": "menu",
+      "title": "Журнал діагностики",
+      "items": [
+        [
+          "text3",
+          "LOG_STATE",
+          "Стан важеля"
+        ],
+        [
+          "text3",
+          "LOG_PATH",
+          "Тека звітів"
+        ],
+        [
+          "text3",
+          "LOG_FILES",
+          "Файли JSON"
+        ],
+        [
+          "text3",
+          "LOG_POSITION",
+          "Останні записи"
+        ],
+        [
+          "text3",
+          "LOG_ROW_0",
+          " "
+        ],
+        [
+          "text3",
+          "LOG_ROW_1",
+          " "
+        ],
+        [
+          "text3",
+          "LOG_ROW_2",
+          " "
+        ],
+        [
+          "text3",
+          "LOG_ROW_3",
+          " "
+        ],
+        [
+          "text3",
+          "LOG_ROW_4",
+          " "
+        ],
+        [
+          "button",
+          "BTN_LOG_OLDER",
+          "Старіші записи"
+        ],
+        [
+          "button",
+          "BTN_LOG_NEWER",
+          "Новіші записи"
+        ],
+        [
+          "button",
+          "BTN_LOG_REFRESH",
+          "Оновити"
+        ],
+        [
+          "button",
+          "BTN_LOG_SAVE",
+          "Експорт звіту (JSON)"
+        ],
+        [
+          "button",
+          "BTN_LOG_BACK",
+          "Назад"
+        ]
+      ]
+    },
+    {
+      "name": "ADVANCED",
+      "kind": "menu",
+      "title": "LED-стенд · Додаткові тести",
+      "items": [
+        [
+          "text3",
+          "DIAG_CAPTURE",
+          "Перевірка без запису"
+        ],
+        [
+          "button",
+          "BTN_CHECK",
+          "Зв’язок із BDC"
+        ],
+        [
+          "button",
+          "BTN_START",
+          "Запис сигналу важеля (60 с)"
+        ],
+        [
+          "button",
+          "BTN_STOP",
+          "Зупинити запис"
+        ],
+        [
+          "button",
+          "BTN_FEEDBACK",
+          "Стан фар FLM"
+        ],
+        [
+          "button",
+          "BTN_ADVANCED_BACK",
+          "Назад"
+        ]
+      ]
+    }
+  ]
+}
