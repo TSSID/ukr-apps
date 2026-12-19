@@ -22,8 +22,27 @@ const clock = (ms) => { const d = new Date(ms); return two(d.getHours()) + ':' +
 const stateColor = (t, st) => (st === 'OK' ? GO : st === 'ODD' ? t.warn : st === 'LATE' ? t.crit : t.dim);
 
 /* Words cut into lines that fit w px (at most n lines, the last one ends with "..." when cut). */
+const ua = () => require('./kit/i18n').getLanguage() === 'uk';
+function reason(value) {
+    if (!ua()) return value;
+    return translate(String(value || '')
+        .replace(/^Learning the gears: (\d+) of at least 2 so far$/, 'Визначено передач: $1. Потрібно хоча б 2.')
+        .replace(/^(\d+) gears learned; checked above 30 km\/h$/, 'Визначено передач: $1. Перевірка від 30 км/год.')
+        .replace(/^On gear (\d+): ([\d.]+) rpm per km\/h$/, 'Передача $1 · $2 об/хв на 1 км/год')
+        .replace(/^([\d.]+) rpm per km\/h is on no gear for (\d+) s:.*$/, '$1 об/хв на 1 км/год. Немає збігу з передачею $2 с. Можливі пробуксовування або хибні дані.')
+        .replace(/^Warming up: compared after 10 min with the coolant at 80 C or more \((\d+) so far\)$/, 'Прогрів: $1 з 10 хв. Антифриз має бути від 80 °C.')
+        .replace(/^Oil (-?\d+) C, coolant (-?\d+) C$/, 'Олива $1 °C, антифриз $2 °C')
+        .replace(/^Oil (-?\d+) C is (\d+) C below the coolant after (\d+) min with the coolant warm$/, 'Олива $1 °C, на $2 °C холодніша за антифриз після $3 хв прогріву.')
+        .replace(/^(Oil|Coolant) jumped (\d+) C in ([\d.]+) s$/, (_,k,v,t) => (k === 'Oil' ? 'Олива' : 'Антифриз') + ': зміна на ' + v + ' °C за ' + t + ' с')
+        .replace(/^Jumped from (.+) to (.+) C in (.+) s$/, 'Зміна з $1 до $2 °C за $3 с')
+        .replace(/^(.+) C, no sudden jumps$/, '$1 °C, без різких змін')
+        .replace(/^Sent (.+) g, from the speed (.+) g$/, 'Датчик: $1 g, за швидкістю: $2 g')
+        .replace(/^Sent (.+) g, the speed change says (.+) g, three times in a row .*$/, 'Тричі поспіль: датчик $1 g, за швидкістю $2 g. Можлива причина — крутий схил.')
+        .replace(/(rpm|speed|forward g) quiet ([\d.]+) s \(usually every (\d+) ms\)/g, (_,k,v,gap) => ({rpm:'Оберти',speed:'Швидкість','forward g':'Прискорення'})[k] + ': пауза ' + v + ' с (норма ' + gap + ' мс)'));
+}
+
 function wrap(cv, s, size, w, n) {
-    const words = String(s || '').split(' '), out = [];
+    const words = String(reason(s) || '').split(' '), out = [];
     let line = '';
     for (const word of words) {
         const next = line ? line + ' ' + word : word;
@@ -77,11 +96,11 @@ function checksPage(cv, t, s, o) {
     IDS.forEach((id) => { const st = s.checks[id].state; if (n[st] !== undefined) n[st]++; });
     const bad = n.ODD + n.LATE;
     G.panel(cv, t, 24, 44, 1552, 56, null);
-    cv.text(bad ? (n.ODD ? n.ODD + ' odd' : '') + (n.ODD && n.LATE ? ', ' : '') + (n.LATE ? n.LATE + ' late' : '') : n['NO DATA'] === IDS.length ? 'Waiting' : 'All in agreement',
+    cv.text(ua() && bad ? 'Відхилень: ' + bad : bad ? (n.ODD ? n.ODD + ' odd' : '') + (n.ODD && n.LATE ? ', ' : '') + (n.LATE ? n.LATE + ' late' : '') : n['NO DATA'] === IDS.length ? 'Waiting' : 'All in agreement',
         48, 82, 26, bad ? (n.LATE ? t.crit : t.warn) : n['NO DATA'] === IDS.length ? t.dim : GO, { font: 'bold', spacing: 0.3 });
-    cv.text(bad ? 'Two values disagree or one went quiet: look at the card for what and why.'
+    cv.text(ua() ? (bad ? 'Перевірте позначені показники.' : n['NO DATA'] === IDS.length ? 'Очікуємо дані автомобіля' : 'Не перевірено: ' + n['NO DATA']) : bad ? 'Two values disagree or one went quiet: look at the card for what and why.'
         : 'Every pair of values that has to agree does.' + (n['NO DATA'] ? ' ' + n['NO DATA'] + ' not checked yet.' : ''), 380, 80, 19, t.dim);
-    cv.text(s.events.length + ' found so far: History (Plausibility again)', 1552, 80, 17, t.dim, { align: 'right' });
+    cv.text(ua() ? 'Подій: ' + s.events.length + ' · Натисніть вкладку ще раз для історії' : s.events.length + ' found so far: History (Plausibility again)', 1552, 80, 17, t.dim, { align: 'right' });
 
     const row1 = 108, row2 = 314, h = 198, w3 = 512, w2 = 772;
     const ten = { x0: -10, x1: 0, xStep: 2, xFmt: (v) => (v === 0 ? 'now' : v === -10 ? '10 min ago' : Math.round(-v) + '') };
@@ -92,25 +111,25 @@ function checksPage(cv, t, s, o) {
         const gears = s.learned(), pts = s.pts || [], vmax = Math.max(120, ...pts.map((p) => p[0]));
         const top = Math.ceil(Math.max(4000, ...pts.map((p) => p[1])) / 1000) * 1000;
         const c = G.chart(cv, t, x, y, w, hh, { xMin: 0, xMax: Math.ceil(vmax / 40) * 40, yMin: 0, yMax: top, yStep: top / 2, xStep: 40,
-            xFmt: (v) => (v ? v + '' : '0 km/h'), yFmt: (v) => (v / 1000) + 'k rpm', padLeft: 62, padBottom: 22,
+            xFmt: (v) => (v ? v + '' : '0 km/h'), yFmt: (v) => ua() ? v + ' об/хв' : (v / 1000) + 'k rpm', padLeft: ua() ? 96 : 62, padBottom: 22,
             series: gears.map((g) => ({ pts: [[0, 0], [vmax, g.k * vmax]], color: withAlpha(t.dim, 0.6), width: 1.5 })) });
         pts.slice(-60).forEach((p, i, a) => cv.circle(c.X(p[0]), c.Y(Math.min(p[1], top)), i === a.length - 1 ? 6 : 3, withAlpha(i === a.length - 1 ? stateColor(t, s.checks.gear.state) : t.accent, i === a.length - 1 ? 1 : 0.35)));
     });
     // oil and coolant
     card(cv, t, 24 + w3 + 8, row1, w3, h, 'temps', s.checks.temps, (x, y, w, hh) => {
-        lineChart(cv, t, x, y, w, hh, [{ pts: since(s.hist.coolant), color: t.accent2, width: 2 }, { pts: since(s.hist.oil), color: t.warn, width: 2.5 }], Object.assign({ yUnit: 'C' }, ten));
+        lineChart(cv, t, x, y, w, hh, [{ pts: since(s.hist.coolant), color: t.accent2, width: 2 }, { pts: since(s.hist.oil), color: t.warn, width: 2.5 }], Object.assign({ yUnit: ua() ? '°C' : 'C' }, ten));
         chartLegend(cv, x + w - 8, y + 14, ['Oil trace', t.warn], ['Coolant trace', t.accent2]);
     });
     // g sent against g from the speed change
     card(cv, t, 24 + 2 * (w3 + 8), row1, w3, h, 'gspeed', s.checks.gspeed, (x, y, w, hh) => {
         const pr = (s.gPairs || []).map((p) => [(p[0] - now) / 1000, p[1], p[2]]);
         lineChart(cv, t, x, y, w, hh, [{ pts: pr.map((p) => [p[0], p[2]]), color: t.accent2, width: 2 }, { pts: pr.map((p) => [p[0], p[1]]), color: GO, width: 2.5 }],
-            { x0: -120, x1: 0, xStep: 30, padLeft: 62, xFmt: (v) => (v === 0 ? 'now' : v === -120 ? '2 min ago' : Math.round(-v) + ' s'), yMin: -0.6, yMax: 0.6, yStep: 0.3, yFmt: (v) => v.toFixed(1) + ' g' });
+            { x0: -120, x1: 0, xStep: 30, padLeft: 62, xFmt: (v) => (v === 0 ? 'now' : v === -120 ? '2 min ago' : Math.round(-v) + (ua() ? ' с' : ' s')), yMin: -0.6, yMax: 0.6, yStep: 0.3, yFmt: (v) => v.toFixed(1) + ' g' });
         chartLegend(cv, x + w - 8, y + 14, ['From sensor', GO], ['From vehicle speed', t.accent2]);
     });
     // outside temperature
     card(cv, t, 24, row2, w2, h, 'outside', s.checks.outside, (x, y, w, hh) => {
-        lineChart(cv, t, x, y, w, hh, [{ pts: since(s.hist.outside), color: t.accent, width: 2.5, fill: 0.12 }], Object.assign({ yUnit: 'C' }, ten));
+        lineChart(cv, t, x, y, w, hh, [{ pts: since(s.hist.outside), color: t.accent, width: 2.5, fill: 0.12 }], Object.assign({ yUnit: ua() ? '°C' : 'C' }, ten));
     });
     // signals on time: how long each fast one has been quiet against 5x its usual gap
     card(cv, t, 24 + w2 + 8, row2, w2, h, 'late', s.checks.late, (x, y, w, hh) => {
@@ -118,10 +137,10 @@ function checksPage(cv, t, s, o) {
         cv.text('Quiet for', x + w, y + 8, 13, t.dim, { align: 'right', font: 'bold', spacing: 0.3 });
         ages.forEach((a, i) => {
             const yy = y + 12 + i * rowH, lim = isNum(a.gap) ? Math.max(2000, 5 * a.gap) : null, f = lim && isNum(a.age) ? a.age / lim : null;
-            cv.text(a.name, x + 8, yy + 15, 16, t.text);
+            cv.text(ua() ? ({rpm:'Оберти', speed:'Швидкість', 'forward g':'Приск.'})[a.name] || a.name : a.name, x + 8, yy + 15, 16, t.text);
             cv.roundRect(x + 110, yy + 5, bw, 12, 6, t.track);
             if (isNum(f)) cv.roundRect(x + 110, yy + 5, Math.max(12, bw * G.clamp(f, 0, 1)), 12, 6, f >= 1 ? t.crit : f > 0.5 ? t.warn : GO);
-            cv.text(isNum(a.age) ? (a.age / 1000).toFixed(1) + ' s' : '--', x + w, yy + 15, 15, t.dim, { align: 'right' });
+            cv.text(isNum(a.age) ? (a.age / 1000).toFixed(1) + (ua() ? ' с' : ' s') : '--', x + w, yy + 15, 15, t.dim, { align: 'right' });
         });
         cv.text('a full bar: quiet 5 times longer than usual (at least 2 s)', x + 110, y + hh - 2, 14, t.dim);
     });
@@ -137,8 +156,8 @@ function historyPage(cv, t, s, o) {
         cv.fillRect(x0, y, x1 - x0, 2, withAlpha(t.tick, 0.5));
         ev.filter((e) => e.id === id && now - e.t <= span).forEach((e) => cv.roundRect(X(e.t) - 4, y - 9, 8, 20, 3, stateColor(t, e.state)));
     });
-    [30, 20, 10, 0].forEach((m) => cv.text(m ? m + ' min ago' : 'now', X(now - m * 60000), 262, 14, t.dim, { align: m ? 'center' : 'right' }));
-    G.panel(cv, t, 24, 280, 1552, 232, 'Found (' + ev.length + ', newest first)');
+    [30, 20, 10, 0].forEach((m) => cv.text(m ? m + (ua() ? ' хв тому' : ' min ago') : 'now', X(now - m * 60000), 262, 14, t.dim, { align: m ? 'center' : 'right' }));
+    G.panel(cv, t, 24, 280, 1552, 232, ua() ? 'Події: ' + ev.length + ' · Спочатку нові' : 'Found (' + ev.length + ', newest first)');
     const rows = ev.slice().reverse().slice(0, 4);
     if (!rows.length) cv.text('Nothing found yet: every pair has agreed so far.', 48, 372, 20, t.dim);
     rows.forEach((e, i) => {

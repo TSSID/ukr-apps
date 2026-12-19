@@ -1,6 +1,6 @@
 {
   "id": "iteriodev_seats",
-  "version": "1.6.7",
+  "version": "1.6.8",
   "title": "Seats",
   "description": "Регулює передні сидіння з центрального екрана й запам’ятовує їхні положення.",
   "mguHmi": [

@@ -1,6 +1,6 @@
 {
   "id": "iteriodev_sysmonitor",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "title": "System Monitor",
   "description": "Показує, як програми й процеси використовують пам’ять і процесор головного пристрою. Original app by hexlay - ID8 Variant by IterioDev.",
   "mguHmi": [

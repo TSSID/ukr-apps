@@ -35,6 +35,26 @@ const Presets = require('./presets');
 const { drawSequencer, drawStealth } = require('./seqview');
 const { Lever, beamOf, pullsOf, holdOf, HOLDS } = require('./lever');
 const Parked = require('./kit/parked');
+function lightMessage(value) {
+    if (!ukUI()) return value;
+    return String(value)
+        .replace(/^Lamps: body controller light functions$/, 'Світлом керує блок кузовної електроніки')
+        .replace(/^Lamps: /, 'Лампи: ')
+        .replace(/high beam channel /, 'канал дальнього світла ')
+        .replace(/high beam not learned yet/, 'канал дальнього світла ще не визначено')
+        .replace(/^Strobe not started: /, 'Стробоскоп не запущено. ')
+        .replace(/^Light show not started: /, 'Шоу не запущено. ')
+        .replace(/the lights rest (\d+) s more$/, 'Зачекайте ще $1 с.')
+        .replace(/the lights have flashed (\d+) min in the last (\d+) min; rest (\d+) min/, 'Спалахи: $1 хв за $2 хв. Пауза $3 хв.')
+        .replace(/the headlights are hot \((.+)\)/, 'Фари перегріті ($1).')
+        .replace(/the lamp test does not light the high beam's channels \(Learn again\)/, 'Повторіть пошук каналів дальнього світла.')
+        .replace(/^Strobe on · police$/, 'Стробоскоп увімкнено · Поліція')
+        .replace(/^Strobe on · both together$/, 'Стробоскоп увімкнено · Обидві фари')
+        .replace(/^Strobe on · left and right in turn$/, 'Стробоскоп увімкнено · Почергово')
+        .replace(/^Learning: switch the high beam on with the stalk now \((\d+) s\)$/, 'Увімкніть дальнє світло важелем ($1 с)')
+        .replace(/^High beam learned: channel (.+)\. Switch it off again\.$/, 'Канал дальнього світла: $1. Вимкніть дальнє світло.');
+}
+
 const ukUI = () => require('./kit/i18n').getLanguage() === 'uk';
 const { t: translate } = require('./kit/i18n');
 const { legendMark } = require('./cabin');
@@ -586,7 +606,7 @@ mgu.run({
             const kindText = !strobe ? 'Not available' : strobe.kind ? 'Lamps: ' + strobe.kindName
                 + (strobe.head ? (strobe.high ? ' · high beam channel ' + strobe.high.map((c) => c.ch).join(', ') : ' · high beam not learned yet') : '')
                 : 'Looking for the headlights\' lamp control...';
-            cv.text(kindText, 44, 112, 18, t.dim);
+            cv.text(lightMessage(kindText), 44, 112, 18, t.dim);
             // (three checks in the room two had: 26 px apart, the warning and the note under them)
             checks().filter((c) => !c[3] || c[3] === 'show').forEach(([label, ok, why], i) => {
                 const y = 140 + i * 26;
@@ -598,7 +618,7 @@ mgu.run({
             const lever = settings.get('strobeLever') === true;
             G.button(cv, t, 520, 190, 220, 42, lever ? 'Lever start: On' : 'Lever start: Off', () => { settings.set('strobeLever', !lever); return redraw(); },
                 { primary: lever, key: 'strobe-lever', busy: !strobe });
-            if (strobe && strobe.note) cv.text(strobe.note, 44, 248, 18, strobe.noteType === 'warn' ? t.warn : t.dim);
+            if (strobe && strobe.note) cv.text(lightMessage(strobe.note), 44, 248, 18, strobe.noteType === 'warn' ? t.warn : t.dim);
             const pat = ['both', 'alternate', 'police'].indexOf(settings.get('strobePattern')) >= 0 ? settings.get('strobePattern') : 'police';
             const rate = settings.get('strobeRate') || 'normal';
             // the headlight units can flash every front light; the body controller only the high beams

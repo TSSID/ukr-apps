@@ -4,7 +4,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/iteriodev_ambient",
     "original": "1.4.5",
-    "ukrApps": "1.4.6",
+    "ukrApps": "1.4.7",
     "systems": [
       "ID7",
       "ID8"
@@ -15,7 +15,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/iteriodev_cardash",
     "original": "1.5.1",
-    "ukrApps": "1.5.2",
+    "ukrApps": "1.5.3",
     "systems": [
       "ID8"
     ]
@@ -25,7 +25,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/iteriodev_draggy",
     "original": "1.2.2",
-    "ukrApps": "1.2.3",
+    "ukrApps": "1.2.4",
     "systems": [
       "ID8"
     ]
@@ -35,7 +35,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/iteriodev_dtcscan",
     "original": "1.2.2",
-    "ukrApps": "1.2.3",
+    "ukrApps": "1.2.4",
     "systems": [
       "ID8"
     ]
@@ -55,7 +55,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/iteriodev_edrive",
     "original": "1.1.2",
-    "ukrApps": "1.1.3",
+    "ukrApps": "1.1.4",
     "systems": [
       "ID8"
     ]
@@ -65,7 +65,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/iteriodev_liveadjust",
     "original": "1.2.2",
-    "ukrApps": "1.2.3",
+    "ukrApps": "1.2.4",
     "systems": [
       "ID8"
     ]
@@ -75,7 +75,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/iteriodev_overlays",
     "original": "1.5.2",
-    "ukrApps": "1.5.3",
+    "ukrApps": "1.5.4",
     "systems": [
       "ID8"
     ]
@@ -85,7 +85,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/iteriodev_seats",
     "original": "1.6.6",
-    "ukrApps": "1.6.7",
+    "ukrApps": "1.6.8",
     "systems": [
       "ID7",
       "ID8"
@@ -96,7 +96,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/iteriodev_service",
     "original": "1.0.2",
-    "ukrApps": "1.0.3",
+    "ukrApps": "1.0.4",
     "systems": [
       "ID8"
     ]
@@ -106,7 +106,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/iteriodev_sysmonitor",
     "original": "1.0.1",
-    "ukrApps": "1.0.2",
+    "ukrApps": "1.0.3",
     "systems": [
       "ID8"
     ]
@@ -116,7 +116,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/iteriodev_tailscale",
     "original": "1.2.2",
-    "ukrApps": "1.2.3",
+    "ukrApps": "1.2.4",
     "systems": [
       "ID7",
       "ID8"
@@ -127,7 +127,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/iteriodev_turnview",
     "original": "1.7.3",
-    "ukrApps": "1.7.4",
+    "ukrApps": "1.7.5",
     "systems": [
       "ID7",
       "ID8"
@@ -138,7 +138,7 @@
     "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
     "path": "apps/oap-driverecorder-next",
     "original": "2.5.4",
-    "ukrApps": "2.5.5",
+    "ukrApps": "2.5.6",
     "systems": [
       "ID7",
       "ID8"
@@ -149,7 +149,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/ambient_config",
     "original": "2.8.24",
-    "ukrApps": "2.8.26",
+    "ukrApps": "2.8.27",
     "systems": [
       "ID7",
       "ID8"
@@ -204,7 +204,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/dtc_scanner",
     "original": "2.15.10",
-    "ukrApps": "2.15.11",
+    "ukrApps": "2.15.12",
     "systems": [
       "ID7",
       "ID8"
