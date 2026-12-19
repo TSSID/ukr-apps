@@ -40,6 +40,92 @@
         ]
       },
       "uninstallable": true
+    },
+    {
+      "path": "bimmer-lab/apps/*",
+      "manifest": "app.json",
+      "icon": "icon.png",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "bimmer-lab/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "bimmer-lab/dist/{id}@{version}.tgz",
+        "shared": [
+          "bimmer-lab/LICENSE",
+          "bimmer-lab/kit/runtime",
+          "bimmer-lab/kit/platform",
+          "bimmer-lab/kit/tools/build.py",
+          "bimmer-lab/kit/tools/localize.py",
+          "bimmer-lab/kit/tools/locale-revisions.json",
+          "bimmer-lab/kit/tools/pack_data.py",
+          "bimmer-lab/kit/tools/oapgen",
+          "bimmer-lab/shared",
+          "oap-sdk"
+        ]
+      }
+    },
+    {
+      "path": "NamelsMissing/apps/*",
+      "manifest": "app.json",
+      "icon": "icon.png",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "NamelsMissing/tools/build_store_app.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "NamelsMissing/dist/{id}@{version}.tgz",
+        "shared": [
+          "NamelsMissing/LICENSE",
+          "NamelsMissing/kit/runtime",
+          "NamelsMissing/kit/platform",
+          "NamelsMissing/kit/tools/build.py",
+          "NamelsMissing/kit/tools/localize.py",
+          "NamelsMissing/kit/tools/locale-revisions.json",
+          "NamelsMissing/kit/tools/pack_data.py",
+          "NamelsMissing/kit/tools/oapgen",
+          "NamelsMissing/tools/build_store_app.py",
+          "NamelsMissing/tools/build_wheelheat_autostart.py",
+          "NamelsMissing/THIRD_PARTY_NOTICES.md",
+          "oap-sdk"
+        ]
+      }
+    },
+    {
+      "path": "hexlay/apps/*",
+      "manifest": "app.json",
+      "icon": "icon.png",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "hexlay/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "hexlay/dist/{id}@{version}.tgz",
+        "shared": [
+          "hexlay/LICENSE",
+          "hexlay/kit/runtime",
+          "hexlay/kit/platform",
+          "hexlay/kit/tools/build.py",
+          "hexlay/kit/tools/localize.py",
+          "hexlay/kit/tools/locale-revisions.json",
+          "hexlay/kit/tools/pack_data.py",
+          "hexlay/kit/tools/oapgen",
+          "hexlay/LICENSE.MIT",
+          "oap-sdk"
+        ]
+      }
     }
   ],
   "tools": [

@@ -1,0 +1,36 @@
+{
+  "id": "mgu_phone_terminal",
+  "title": "Термінал телефона",
+  "description": "Відкриває з телефона сеанс термінала MGU за QR-кодом.",
+  "version": "0.1.8",
+  "vendor": "Jürgen",
+  "loggingId": "OTRM",
+  "iconGlyph": ">_",
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Phone Terminal",
+      "buttons": [
+        [
+          "BTN_START",
+          "New session"
+        ],
+        [
+          "BTN_STOP",
+          "Revoke access"
+        ],
+        [
+          "BTN_ADDRESS",
+          "Next address"
+        ]
+      ]
+    }
+  ],
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "mgu-phone-bridge": "0.1.6"
+  }
+}

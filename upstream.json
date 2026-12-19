@@ -308,5 +308,177 @@
       "ID7",
       "ID8"
     ]
+  },
+  "cluster_themes": {
+    "repository": "bimmer-lab/apps",
+    "revision": "bfecc14c23053159a461fe39f8977fa9686d66bf",
+    "path": "apps/cluster_themes",
+    "original": "0.19.11",
+    "ukrApps": "0.19.11",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "idrive_hud_widgets": {
+    "repository": "bimmer-lab/apps",
+    "revision": "bfecc14c23053159a461fe39f8977fa9686d66bf",
+    "path": "apps/idrive_hud_widgets",
+    "original": "0.15.10",
+    "ukrApps": "0.15.10",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "active_sound": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/active_sound",
+    "original": "0.6.5",
+    "ukrApps": "0.6.5",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "cluster_lyrics": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/cluster_lyrics",
+    "original": "0.1.6",
+    "ukrApps": "0.1.6",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "custom_cluster": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/custom_cluster",
+    "original": "0.8.1",
+    "ukrApps": "0.8.1",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "dpf_monitor": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/dpf_monitor",
+    "original": "0.2.8",
+    "ukrApps": "0.2.8",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "eco_coach": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/eco_coach",
+    "original": "0.2.0",
+    "ukrApps": "0.2.0",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "equalizer": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/equalizer",
+    "original": "0.5.0",
+    "ukrApps": "0.5.0",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "g21_ambient": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/g21_ambient",
+    "original": "0.4.8",
+    "ukrApps": "0.4.8",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "g21_wheelheat": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/g21_wheelheat",
+    "original": "0.6.3",
+    "ukrApps": "0.6.3",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "gif_home": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/gif_home",
+    "original": "0.4.1",
+    "ukrApps": "0.4.1",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "mgu_gamestation": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/mgu_gamestation",
+    "original": "0.18.0",
+    "ukrApps": "0.18.0",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "mgu_phone_terminal": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/mgu_phone_terminal",
+    "original": "0.1.8",
+    "ukrApps": "0.1.8",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "mgu_video_hub": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/mgu_video_hub",
+    "original": "0.4.9",
+    "ukrApps": "0.4.9",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "m_copilot": {
+    "repository": "hexlay/idrive7-custom-apps",
+    "revision": "190168b5c6b6d1ef4c8ed7d566c3fda9abc0fe01",
+    "path": "apps/m_copilot",
+    "original": "2.0.0",
+    "ukrApps": "2.0.0",
+    "systems": [
+      "ID7"
+    ]
+  },
+  "light_show": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/light_show",
+    "original": "0.4.10",
+    "ukrApps": "0.4.10",
+    "systems": [
+      "ID7"
+    ],
+    "comparison": "version only"
+  },
+  "light_flasher": {
+    "repository": "NamelsMissing/mgu-apps",
+    "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
+    "path": "apps/light_flasher",
+    "original": "0.1.27",
+    "ukrApps": "0.1.27",
+    "systems": [
+      "ID7"
+    ],
+    "comparison": "version only"
   }
 }
