@@ -1,6 +1,6 @@
 {
   "id": "oap-driverecorder-next",
-  "version": "2.5.6",
+  "version": "2.5.7",
   "title": "Drive Recorder",
   "description": "Записує відео зі штатних камер, зберігає фрагменти та копіює їх на USB.",
   "mguHmi": [

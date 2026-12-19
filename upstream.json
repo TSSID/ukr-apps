@@ -1,10 +1,10 @@
 {
   "iteriodev_ambient": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_ambient",
     "original": "1.4.5",
-    "ukrApps": "1.4.7",
+    "ukrApps": "1.4.8",
     "systems": [
       "ID7",
       "ID8"
@@ -12,7 +12,7 @@
   },
   "iteriodev_cardash": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_cardash",
     "original": "1.5.1",
     "ukrApps": "1.5.3",
@@ -22,7 +22,7 @@
   },
   "iteriodev_draggy": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_draggy",
     "original": "1.2.2",
     "ukrApps": "1.2.4",
@@ -32,7 +32,7 @@
   },
   "iteriodev_dtcscan": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_dtcscan",
     "original": "1.2.2",
     "ukrApps": "1.2.4",
@@ -42,7 +42,7 @@
   },
   "iteriodev_dynomode": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_dynomode",
     "original": "1.2.2",
     "ukrApps": "1.2.3",
@@ -52,7 +52,7 @@
   },
   "iteriodev_edrive": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_edrive",
     "original": "1.1.2",
     "ukrApps": "1.1.4",
@@ -62,7 +62,7 @@
   },
   "iteriodev_liveadjust": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_liveadjust",
     "original": "1.2.2",
     "ukrApps": "1.2.4",
@@ -72,7 +72,7 @@
   },
   "iteriodev_overlays": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_overlays",
     "original": "1.5.2",
     "ukrApps": "1.5.4",
@@ -82,10 +82,10 @@
   },
   "iteriodev_seats": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_seats",
     "original": "1.6.6",
-    "ukrApps": "1.6.8",
+    "ukrApps": "1.6.9",
     "systems": [
       "ID7",
       "ID8"
@@ -93,7 +93,7 @@
   },
   "iteriodev_service": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_service",
     "original": "1.0.2",
     "ukrApps": "1.0.4",
@@ -103,7 +103,7 @@
   },
   "iteriodev_sysmonitor": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_sysmonitor",
     "original": "1.0.1",
     "ukrApps": "1.0.3",
@@ -113,10 +113,10 @@
   },
   "iteriodev_tailscale": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_tailscale",
     "original": "1.2.2",
-    "ukrApps": "1.2.4",
+    "ukrApps": "1.2.5",
     "systems": [
       "ID7",
       "ID8"
@@ -124,10 +124,10 @@
   },
   "iteriodev_turnview": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_turnview",
     "original": "1.7.3",
-    "ukrApps": "1.7.5",
+    "ukrApps": "1.7.6",
     "systems": [
       "ID7",
       "ID8"
@@ -135,10 +135,10 @@
   },
   "oap-driverecorder-next": {
     "repository": "IterioDev/car-apps",
-    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/oap-driverecorder-next",
     "original": "2.5.4",
-    "ukrApps": "2.5.6",
+    "ukrApps": "2.5.7",
     "systems": [
       "ID7",
       "ID8"
