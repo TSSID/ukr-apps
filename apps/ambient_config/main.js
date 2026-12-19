@@ -431,7 +431,7 @@ mgu.run({
             cv.arc(DIAL.cx, DIAL.cy, DIAL.r, DIAL.R, -135, 135, withAlpha('#ffffff', 0.12), { round: true });
             cv.arc(DIAL.cx, DIAL.cy, DIAL.r, DIAL.R, -135, -135 + 270 * c.bright / 100, S.hsv(h, 1, 1), { round: true });
             cv.text(c.bright + '%', DIAL.cx, DIAL.cy + 6, 28, t.text, { align: 'center', font: 'bold' });
-            cv.text('Brightness', DIAL.cx, DIAL.cy + 32, 15, t.dim, { align: 'center' });
+            cv.text(ukUI() ? 'Яскр.' : 'Brightness', DIAL.cx, DIAL.cy + 32, 15, t.dim, { align: 'center' });
             G.button(cv, t, 580, 464, 64, 44, '-', () => setBright(c.bright - 10), { key: 'b-' });
             G.button(cv, t, 666, 464, 64, 44, '+', () => setBright(c.bright + 10), { key: 'b+' });
 
@@ -665,9 +665,9 @@ mgu.run({
             cv.text('Lever: start / stop', 520, 346, 18, t.dim);
             G.button(cv, t, 520, 356, 106, 42, ukUI() ? '× ' + pulls : pulls + ' flashes', () => { settings.set('strobeLeverPulls', String(pulls >= 5 ? 2 : pulls + 1)); return redraw(); },
                 { key: 'strobe-pulls', busy: !lever });
-            G.button(cv, t, 634, 356, 106, 42, ukUI() ? holdMs / 1000 + ' с' : 'Hold ' + holdS, () => { settings.set('strobeLeverHold', String(HOLDS[(HOLDS.indexOf(holdMs) + 1) % HOLDS.length])); return redraw(); },
+            G.button(cv, t, 634, 356, 106, 42, ukUI() ? String(holdMs / 1000).replace('.', ',') + ' с' : 'Hold ' + holdS, () => { settings.set('strobeLeverHold', String(HOLDS[(HOLDS.indexOf(holdMs) + 1) % HOLDS.length])); return redraw(); },
                 { key: 'strobe-hold', busy: !lever });
-            cv.text(ukUI() ? 'На стоянці блимніть дальнім ' + pulls + (pulls === 5 ? ' разів.' : ' рази.') + ' Зупинка — утримуйте ' + holdMs / 1000 + ' с.' : 'Lever start: flash the high beam ' + pulls + ' times quickly while parked to start it. Hold the stalk on ' + holdS + ' to stop it.', 44, 502, 16, t.dim);
+            cv.text(ukUI() ? 'На стоянці блимніть дальнім ' + pulls + (pulls === 5 ? ' разів.' : ' рази.') + ' Щоб зупинити, утримуйте важіль на себе ' + String(holdMs / 1000).replace('.', ',') + ' с.' : 'Lever start: flash the high beam ' + pulls + ' times quickly while parked to start it. Hold the stalk on ' + holdS + ' to stop it.', 44, 502, ukUI() ? 15 : 16, t.dim);
             const on = strobe && strobe.running === 'strobe';
             G.button(cv, t, 520, 428, 220, 48, on ? 'Stop' : 'Start strobe', () => {
                 if (on) strobe.stop(); else strobe.start(strobeOptions(settings, strobe)).catch((e) => log.warn('strobe: ' + e));

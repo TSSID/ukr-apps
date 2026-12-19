@@ -26,10 +26,7 @@
         "oap-sdk",
         "LICENSE"
       ]
-    },
-    "mguHmi": [
-      "ID7"
-    ]
+    }
   },
   "tools": [
     {
