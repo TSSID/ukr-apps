@@ -24,7 +24,7 @@
  *    2026) dropped "start" and keeps its status file the same, so we tell by what happens: IGNORED_SENDS sends
  *    taken without the map moving and we stop asking and say an update is needed, trying again every
  *    IGNORED_RETRY_MS.
- * Either way the status file (/run/waze-on-cluster/status.json, 0644, rewritten about once a second:
+ * Either way the status file (/run/waze-on-cluster/status.json, 0644, newer releases write only on change:
  * { state: idle|starting|showing|frozen|error|off|unsupported, target, hosted (1 only while hosted), ... }) is read
  * every second.
  * Never sent: "cluster" (would turn the map off), "guide" (saved by the tool). Never touched: patch.sock (root).
@@ -39,7 +39,7 @@ const path = require('path');
 const STATUS_PATH = '/run/waze-on-cluster/status.json';
 const CONTROL_PATH = '/dev/shm/waze-on-cluster/ctl.sock';
 const POLL_MS = 1000;
-const STALE_MS = 10000;          // a status file older than this: the service isn't running
+const STALE_MS = 10000;          // after this age confirm over the control socket
 const RETRY_MS = 5000;           // between two sends (busy, error, or waiting for the status to show the switch)
 const LINGER_MS = 800;           // how long we stay connected after the command (its answer, then close)
 const IGNORED_SENDS = 4;         // "start panel" taken this many times running and the map never moved: not supported
@@ -60,6 +60,9 @@ class Waze {
         this.log = log;
         this.onChange = onChange || (() => {});
         this.wanted = false;
+        this.pollId = 0;
+        this.confirmed = null;
+        this.reader = null;
         this.st = null;              // the last status read: { state, target } or null (no file / unreadable / stale)
         this.up = false;             // the map is showing on the panel
         this.sending = false;
@@ -84,6 +87,9 @@ class Waze {
     /** Stop polling; if we moved the map, ask once for it back on "map" (best effort: the process may be exiting). */
     stop() {
         clearInterval(this.timer);
+        this.pollId++;
+        if (this.reader) this.reader.destroy();
+        this.reader = this.confirmed = null;
         if (this.moved && this.st && this.st.target === 'panel') this._send('map');
     }
 
@@ -92,6 +98,7 @@ class Waze {
         on = on === true;
         if (on === this.wanted) return;
         this.wanted = on;
+        this.confirmed = null;
         this.nextTry = 0;
         this._refresh();
     }
@@ -118,29 +125,29 @@ class Waze {
     /** For the page: { text, up, ok } (ok: false when something is wrong). */
     info() {
         const s = this.st;
-        if (!s) return { text: 'Maps on cluster isn\'t running', up: false, ok: false };
-        if (s.state === 'unsupported') return { text: 'Maps on cluster: this car isn\'t supported', up: false, ok: false };
-        if (s.state === 'off') return { text: 'Waze map is turned off in the Waze app', up: false, ok: false };
-        if (!this.wanted) return { text: 'Off. Waze shows the map in BMW\'s own map view', up: false, ok: true };
+        if (!s) return { text: 'Немає зв’язку зі службою карти', up: false, ok: false };
+        if (s.state === 'unsupported') return { text: 'Це авто не підтримує карту на приладах', up: false, ok: false };
+        if (s.state === 'off') return { text: 'Увімкніть показ карти на приладах', up: false, ok: false };
+        if (!this.wanted) return { text: 'Вимкнено. Карта Waze у штатному вікні BMW', up: false, ok: true };
         if (this.hostMode) return this._hostInfo(s);
-        if (this.hostMode === null) return { text: 'Waiting for the cluster', up: false, ok: true };
+        if (this.hostMode === null) return { text: 'Очікуємо панель приладів', up: false, ok: true };
         if (s.target !== 'panel') {
-            if (this.ignored >= IGNORED_SENDS) return { text: 'Update Maps on cluster and cluster-render to show the map in the theme', up: false, ok: false };
-            if (this.problem === 'busy') return { text: 'Waze app is open, retrying', up: false, ok: false };
-            if (this.problem) return { text: 'Can\'t reach Maps on cluster (' + this.problem + ')', up: false, ok: false };
-            return { text: 'Moving the map into the theme', up: false, ok: true };
+            if (this.ignored >= IGNORED_SENDS) return { text: 'Оновіть службу карти й рендер кластера', up: false, ok: false };
+            if (this.problem === 'busy') return { text: 'Waze Кластер відкрито. Повторюємо спробу', up: false, ok: false };
+            if (this.problem) return { text: 'Немає зв’язку зі службою карти', up: false, ok: false };
+            return { text: 'Підключаємо карту до теми', up: false, ok: true };
         }
         return this._stateInfo(s);
     }
 
     /** Hosting: what the page says while wanted. */
     _hostInfo(s) {
-        if (this.up) return { text: 'Map showing in the theme', up: true, ok: true };
+        if (this.up) return { text: 'Карта в темі', up: true, ok: true };
         if (s.state === 'showing' || s.state === 'starting') {
-            if (!this.host) return { text: 'Moving the map into the theme', up: false, ok: true };
+            if (!this.host) return { text: 'Підключаємо карту до теми', up: false, ok: true };
             if (this.host.state !== 'live') return Waze._waiting(this.host.reason);
-            if (this.unhostedSince && Date.now() - this.unhostedSince >= OLD_WAZE_MS) return { text: 'Update Maps on cluster to show its map in the theme', up: false, ok: false };
-            return { text: 'Moving the map into the theme', up: false, ok: true };
+            if (this.unhostedSince && Date.now() - this.unhostedSince >= OLD_WAZE_MS) return { text: 'Оновіть службу карти для показу в темі', up: false, ok: false };
+            return { text: 'Підключаємо карту до теми', up: false, ok: true };
         }
         return this._stateInfo(s);
     }
@@ -148,28 +155,77 @@ class Waze {
     /** Our host not live: cluster-render's reason (PROTOCOL.md "hosting" event) said plainly; the log has it word for word. */
     static _waiting(reason) {
         const r = reason || '';
-        if (/is hosted by a scene|another client/.test(r)) return { text: 'Another app is showing the Waze map', up: false, ok: false };
-        if (/is not on screen|wait for a scene file/.test(r)) return { text: 'Waiting for the theme to show on the cluster', up: false, ok: true };
-        if (/no layer of the client is drawn/.test(r)) return { text: 'Waiting for the theme to draw', up: false, ok: true };
-        return { text: 'Waiting to show the map' + (r ? ' (' + r + ')' : ''), up: false, ok: true };
+        if (/is hosted by a scene|another client/.test(r)) return { text: 'Карту вже показує інший застосунок', up: false, ok: false };
+        if (/is not on screen|wait for a scene file/.test(r)) return { text: 'Очікуємо появи теми на приладах', up: false, ok: true };
+        if (/no layer of the client is drawn/.test(r)) return { text: 'Очікуємо завантаження теми', up: false, ok: true };
+        return { text: 'Очікуємо показу карти', up: false, ok: true };
     }
 
     /** The map's own state, once it is where it should be. */
     _stateInfo(s) {
-        if (s.state === 'showing') return { text: 'Map showing in the theme', up: true, ok: true };
-        if (s.state === 'frozen') return { text: 'Map frozen, waiting for the phone', up: false, ok: false };
-        if (s.state === 'error') return { text: 'Maps on cluster reports an error', up: false, ok: false };
-        return { text: 'Waiting for the map', up: false, ok: true };
+        if (s.state === 'showing') return { text: 'Карта в темі', up: true, ok: true };
+        if (s.state === 'frozen') return { text: 'Карта завмерла. Очікуємо телефон', up: false, ok: false };
+        if (s.state === 'error') return { text: 'Помилка служби карти', up: false, ok: false };
+        return { text: 'Очікуємо карту з телефона', up: false, ok: true };
+    }
+
+    static _status(j) {
+        if (!j || typeof j.state !== 'string' || !j.state) return null;
+        return { state: j.state, target: j.target == null ? null : String(j.target), hosted: j.hosted === 1 };
     }
 
     _poll() {
+        if (this.reader) return;
+        const id = ++this.pollId;
         fs.stat(this.statusPath, (err, st) => {
-            if (err || Date.now() - st.mtime.getTime() > STALE_MS) return this._update(null);
+            if (id !== this.pollId) return;
+            if (err) { this.confirmed = null; return this._update(null); }
+            const stamp = st.mtime.getTime();
+            const stale = Date.now() - stamp > STALE_MS;
+            if (stale && !this.hostMode) return this._update(null);
+            if (stale && this.wanted && this.confirmed && this.confirmed.stamp === stamp &&
+                Date.now() < this.confirmed.until) return this._update(this.confirmed.status);
+            this.confirmed = null;
             fs.readFile(this.statusPath, 'utf8', (e, txt) => {
-                let s = null;
-                try { if (!e) { const j = JSON.parse(txt); s = { state: String(j.state || ''), target: j.target == null ? null : String(j.target), hosted: j.hosted === 1 }; } } catch (x) { s = null; }
-                this._update(s);
+                if (id !== this.pollId) return;
+                let status = null;
+                try { if (!e) status = Waze._status(JSON.parse(txt)); } catch (_) {}
+                if (!stale || !status || !this.hostMode || !this.wanted) return this._update(status);
+                this._confirm(id, stamp, status);
             });
+        });
+    }
+
+    // A stable map can keep the same file indefinitely. Read the initial status
+    // without sending commands. Never hold the one controller slot between polls.
+    _confirm(id, stamp, snapshot) {
+        const sock = this.reader = net.connect(this.controlPath);
+        let buf = '';
+        const finish = (status) => {
+            if (sock !== this.reader) return;
+            this.reader = null;
+            sock.destroy();
+            if (id !== this.pollId || !this.wanted || !this.hostMode) return;
+            this.confirmed = { stamp, status, until: Date.now() + (status ? STALE_MS : RETRY_MS) };
+            this._update(status);
+        };
+        sock.setTimeout(900, () => finish(null));
+        sock.on('error', () => finish(null));
+        sock.on('close', () => finish(null));
+        sock.setEncoding('utf8');
+        sock.on('data', (chunk) => {
+            buf += chunk;
+            let n;
+            while ((n = buf.indexOf('\n')) >= 0) {
+                let msg;
+                try { msg = JSON.parse(buf.slice(0, n)); } catch (_) { return finish(null); }
+                buf = buf.slice(n + 1);
+                if (msg && msg.ev === 'status') {
+                    // Busy means the original app holds the socket. The service is alive.
+                    return finish(msg.reason === 'busy' ? snapshot : Waze._status(msg));
+                }
+            }
+            if (buf.length > 16384) finish(null);
         });
     }
 
