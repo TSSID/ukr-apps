@@ -2,7 +2,7 @@
   "id": "led_bench",
   "title": "LED-стенд",
   "description": "Тест FLM на стоянці в P. Один запуск — один цикл. Інтервал 2 мс є запитом, фактичний час залежить від FLM. Не запускайте разом зі Стробоскопами.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "vendor": "custom",
   "loggingId": "ULB1",
   "iconGlyph": "LF",
@@ -225,6 +225,11 @@
         ],
         [
           "button",
+          "BTN_MON_FLM",
+          "Монітор FLM · без КПП"
+        ],
+        [
+          "button",
           "BTN_FLASH",
           "Запустити спалахи"
         ],
@@ -436,6 +441,33 @@
           "button",
           "BTN_ADVANCED_BACK",
           "Назад"
+        ]
+      ]
+    },
+    {
+      "name": "MON_FLM",
+      "kind": "menu",
+      "title": "Зв’язок FLM · лише читання",
+      "items": [
+        [
+          "text3",
+          "MON_STATE",
+          "Очікування"
+        ],
+        [
+          "text3",
+          "MON_LEFT",
+          "Ліва фара"
+        ],
+        [
+          "text3",
+          "MON_RIGHT",
+          "Права фара"
+        ],
+        [
+          "button",
+          "BTN_MON_BACK",
+          "Зупинити й вийти"
         ]
       ]
     }

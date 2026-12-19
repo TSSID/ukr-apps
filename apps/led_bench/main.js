@@ -11,7 +11,8 @@ const Timing=require('./timing');
 const {LeverTrigger,LeverObservation}=require('./lever-trigger');
 const ua=require('./uk');
 const Link=require('./flm-link');
-const VERSION='0.1.4';
+const MonitorFLM=require('./monitor-flm');
+const VERSION='0.1.5';
 mgu.run({async start(ctx){
  const {ui,settings,log}=ctx, capture=new Capture(),reader=new Reader(ctx.signals,log);
  const monitor=new Monitor(Date.now,ctx.app&&ctx.app.startReason);
@@ -48,7 +49,7 @@ mgu.run({async start(ctx){
  const lightProviderAvailable=()=>!!(guard.speedSub&&guard.speedSub.available);
  const observeBackground=()=>{monitor.observe(Date.now()-lastLightAt<=2500?{statusMainBeam_headlightFlasher:lastCombined}:null,lightProviderAvailable(),ui.isVisible('MAIN'));persistBackground();};
  const leverSignal=()=>leverObservation.snapshot(Date.now(),lightProviderAvailable());
- const serviceVisible=()=>ui.isVisible('DIAGNOSTICS')||ui.isVisible('ADVANCED')||ui.isVisible('LOGS');
+ const serviceVisible=()=>ui.isVisible('MON_FLM')||ui.isVisible('DIAGNOSTICS')||ui.isVisible('ADVANCED')||ui.isVisible('LOGS');
  const output=(id,s)=>ui.text(id,ua(s));
  let linkResults=[],linkText='Ліва та права фари · лише читання';
  let firstCommandMs=null;
@@ -61,7 +62,7 @@ mgu.run({async start(ctx){
      let status=flash.running?(flash.config&&flash.config.cycleCount?'Cycles '+Math.floor(flash.stepsCompleted/flash.config.steps.length)+'/'+flash.config.cycleCount:'Working...'):locked?lockStatus:lastError?'Error - '+lastError:settings.get('manualFlash')!==true?'Flash control disabled':!reader.diag.available?'Waiting for connection':flash.status.startsWith('Time limit')?flash.status.split('; verify')[0]:flash.status.startsWith('Pattern finished')?(flash.config&&flash.config.cycleCount?'Finished - '+flash.config.cycleCount+' cycles':'Finished'):flash.status.startsWith('Recovery acknowledged')?'Lights released':'Ready';
      if(firstCommandMs!==null&&!flash.running&&!locked&&!lastError&&flash.status.startsWith('Pattern finished'))status='До команди FLM · '+firstCommandMs+' мс';
      if(flashExportError)status+=' | Report save failed';
-     output('FLASH_STATUS',!flash.running&&!locked&&!lastError&&guard.reason()||status);
+     output('FLASH_STATUS',!flash.running&&!locked&&!lastError&&guard.reason()?'Спалахи · '+ua(guard.reason()):status);
    }
    if(ui.isVisible('OPTIONS'))output('LEVER_RANGE_STATUS',lever.rangeValid?'Lever hold: '+lever.opts.minOnMs+' - '+lever.opts.maxOnMs+' ms':'Invalid lever range: minimum must not exceed maximum');
    if(ui.isVisible('DIAGNOSTICS')){
@@ -84,7 +85,25 @@ mgu.run({async start(ctx){
  };
  const valid=()=>!closing&&ui.isVisible('ADVANCED');
  const validFeedback=()=>valid();
+ const monitorFLM=new MonitorFLM();
+ const showMonitor=()=>!closing&&ui.isVisible('MON_FLM');
+ const pollMonitor=async()=>{
+   if(!showMonitor()||!monitorFLM.enabled||monitorFLM.running||pending||flash.running||flash.reading||capture.active||Date.now()<monitorFLM.next)return;
+   pending=true;
+   try{
+    await monitorFLM.poll(reader.diag,showMonitor,(state,rows)=>{
+     linkResults=rows;
+     output('MON_STATE',state+' · повтор через 5 с');
+     for(const [i,key] of ['MON_LEFT','MON_RIGHT'].entries()){
+      const r=rows[i];
+      output(key,(i?'Права':'Ліва')+' · '+(r?r.result+(r.retries?' (повтор)':''):'—'));
+     }
+    });
+   }finally{pending=false;}
+ };
  const tick=async()=>{
+   if(showMonitor()){await pollMonitor();return;}
+
    observeBackground();
    if(!isLocked())autoRecoveryAttempted=false;
    else if(!autoRecoveryAttempted&&!pending&&!capture.active&&!flash.running&&recoveryReady())await recoverLights('recovery-auto');
@@ -184,6 +203,13 @@ mgu.run({async start(ctx){
  }
  handler('BTN_RECOVER',()=>recoverLights('recovery'));
  const openMenu=name=>{if(flash.reading||flash.running||pending)throw Error('Wait for the current operation to finish');lastError='';return ui.open(name)};
+ handler('BTN_MON_FLM',async()=>{
+   if(isLocked())throw Error('Спершу відновіть штатне світло');
+   if(capture.active||pending||flash.running||flash.reading)throw Error('Зачекайте завершення операції');
+   monitorFLM.start();
+   try{await openMenu('MON_FLM');}catch(e){monitorFLM.stop();throw e;}
+ });
+ handler('BTN_MON_BACK',()=>{monitorFLM.stop();return ui.open('MAIN')});
  handler('BTN_OPTIONS',()=>openMenu('OPTIONS'));
  handler('BTN_OPTIONS_BACK',()=>openMenu('MAIN'));
  handler('BTN_DIAG',()=>openMenu('DIAGNOSTICS'));
@@ -331,7 +357,7 @@ mgu.run({async start(ctx){
    return sampleFeedback(lastCombined==='EIN'?'OEM steady high beam on':'OEM high beam off');
  });
  settings.onChange(()=>{syncLever();persistBackground();if(!valid()&&capture.active)stop('Left advanced tests');if(flash.running||settings.get('manualFlash')!==true)flash.cancel();update()});
- ui.onVisible(()=>{if(mainVisible())monitor.seeMain();else if(!runScreenAllowed())flash.cancel();persistBackground();if((capture.active||pending&&!flash.running)&&!ui.isVisible('ADVANCED'))stop('Left advanced tests');update()});
+ ui.onVisible(()=>{if(!showMonitor())monitorFLM.stop();if(mainVisible())monitor.seeMain();else if(!runScreenAllowed())flash.cancel();persistBackground();if((capture.active||pending&&!flash.running)&&!ui.isVisible('ADVANCED'))stop('Left advanced tests');update()});
  if(ctx.app&&ctx.app.on)ctx.app.on('shutdown',()=>{closing=true;flash.cancel();stop('Shutdown')});
  process.on('SIGTERM',()=>{closing=true;flash.cancel();stop('Shutdown');if(flashTask){const timer=setTimeout(()=>process.exit(1),10000);flashTask.catch(()=>{}).then(()=>{clearTimeout(timer);process.exit(0)});}else process.exit(0)});
  guard.init(ctx.signals,log,v=>{lastCombined=v&&v.statusMainBeam_headlightFlasher;lastLightAt=Date.now();leverObservation.observe(lastCombined,lastLightAt);capture.status(v);feedLever();observeBackground();if(ui.isVisible('DIAGNOSTICS'))update()}).catch(e=>log.warn(String(e)));
