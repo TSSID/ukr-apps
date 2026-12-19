@@ -169,7 +169,7 @@
     {
       "id": "cluster-render",
       "path": "native/cluster-render",
-      "title": "Відображення на приладах",
+      "title": "Рендер кластера",
       "description": "Виводить графіку застосунків на панель приладів і проєкційний дисплей.",
       "requires": {
         "mgu-deploy": "0.4.0"
@@ -226,7 +226,9 @@
       ],
       "requires": {
         "waze-on-cluster": "0.15.0"
-      }
+      },
+      "title": "Карти на приладах",
+      "description": "Показує карту з CarPlay або Android Auto на панелі приладів."
     }
   ]
 }
