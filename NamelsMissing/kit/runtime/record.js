@@ -14,8 +14,13 @@
 const { Canvas, rgba } = require('./canvas');
 const fonts = require('./fonts');
 // Ukrainian display labels, TSSID 2026-12-19. Keep arbitrary literal data intact.
-const { t, dict } = require('./i18n');
+const { displayUA, t, dict, getLanguage } = require('./i18n');
 function ukLiteral(value) {
+    if (getLanguage() === 'uk' && /^\[?\d\d:\d\d:\d\d/.test(value)) return displayUA(String(value));
+    const label = literalLabel(value);
+    return getLanguage() === "uk" && !/https?:|\/run\/|\.json/.test(label) ? displayUA(label) : label;
+}
+function literalLabel(value) {
     const s = String(value);
     if (Object.prototype.hasOwnProperty.call(dict,s.trim())) return t(s);
     if (/^\d+ regens ago$/.test(s)) return s.split(' ')[0] + ' реген. тому';

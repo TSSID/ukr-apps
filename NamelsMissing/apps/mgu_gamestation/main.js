@@ -809,7 +809,7 @@ mgu.run({
                 {name: 'Wi-Fi port', state: net.ready ? 'ok' : net.known ? 'wait' : 'bad',
                     value: net.ready ? 'Open (mgu-game-net)' : net.known ? (net.error || 'Opening...') : 'mgu-game-net not installed'},
                 {name: 'Phone server', state: listening ? 'ok' : server.error ? 'bad' : 'wait',
-                    value: listening ? (server.address || 'No BMW Wi-Fi address') + ':' + server.port : server.error || 'Starting'},
+                    value: listening ? (server.address ? server.address + ':' + server.port : 'Немає IP у Wi-Fi BMW') : server.error || 'Starting'},
                 {name: 'iDrive', state: !useIDrive() ? 'off' : idrive.live() ? 'ok' : 'wait',
                     value: !useIDrive() ? 'Not used in this setup' : idrive.live() ? 'Knob events received' : 'No knob events yet'},
                 {name: 'Vehicle', state: gameAllowed() ? 'ok' : lock() === 'moving' ? 'bad' : 'wait',
