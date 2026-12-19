@@ -96,7 +96,7 @@ const flashColour = (o, cue, h, red) => (!cue.limiter && o.lightStyle === 'f1' ?
 /* ---------- arc (F80) ---------- */
 const A = { cx: 200, cy: 372, span: 27, l0: 352, l1: 368, b0: 325, b1: 343, rim: 3 };
 // the power meter: a 6 px ring inside the rpm band (b0) with a gap, a little shorter than it (clear of the readouts)
-const AM = { r0: 314, r1: 320, span: 25, dn: 4 };
+const AM = { r0: 314, r1: 320, span: 25, dn: 6 };
 const AC = { amber: '#f2a81d', red: '#e3262a', rim: '#f4f4f4', fill: '#bcd6e8', unlit: '#5d6b74', warn: '#f2b81d', zone: '#e3262a' };
 const aAng = (f) => -A.span + 2 * A.span * clamp(f, 0, 1);
 const aPt = (a, r) => [A.cx + r * Math.sin(a * Math.PI / 180), A.cy - r * Math.cos(a * Math.PI / 180)];
@@ -218,7 +218,7 @@ function drawArc(cv, f, layer, h) {
     if (f.mode && o.gear) cv.text(f.mode, A.cx + 30, 86, 16, withAlpha(W, 0.85), { font: 'bold' });
     h.drawDown(cv, A.cx - 40, 112, f.down || 0, 0.8, P.arrow);
     // left, under the band and kept high (BMW's assistance graphic sits bottom left): readout 4
-    // (with the meter over it, 4 px lower to keep a gap)
+    // (with the meter over it, 6 px lower to keep a gap)
     if (items[3]) small(cv, 132, 82 + (meter ? AM.dn : 0), items[3], P, o, W, 'stack', 'center');
     // right: readout 1 big beside the gear, 2 and 3 stacked at the far right; the grade takes them over
     if (f.chip) grade(cv, 312, 122, f.chip, P, 24);

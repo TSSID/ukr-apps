@@ -67,7 +67,21 @@ const TURN = { DAUERBLINKEN_LINKS: 'left', TIPPBLINKEN_LINKS: 'left', DAUERBLINK
 const TURN_NO = { 1: 'both', 6: 'both', 7: 'left', 8: 'right', 9: 'left', 10: 'right', 12: 'both', 13: 'both', 16: 'both', 18: 'left', 19: 'right',
     20: 'left', 21: 'right', 22: 'left', 23: 'right', 24: 'both', 25: 'both' };
 /** 'left', 'right', 'both' or null from StatusFunctionsIndicators. */
-function turnOf(v) { const x = v && typeof v === 'object' ? v.activeFunctionIndicateDirection : v; return (typeof x === 'number' ? TURN_NO[x] : TURN[x]) || null; }
+/* A name the catalog doesn't have: some head units give these names shortened (#330, a G80 on iDrive 8: "RECHTS",
+ * "DAUERBLINKEN", "WARNBLINKEN", "BLINKEN"): the hazards by WARN / CRASH, the side from the stalk's own field
+ * (controlIndicateDirection: TIPP_ / DAUER_BLINKEN_LINKS_EIN 1 / 3, ..._RECHTS_EIN 2 / 4, BEIDSEITIGES_BLINKEN_EIN 8),
+ * else from the name; BLINKEN (BLINKEN_AUS), the lock and alarm flashes and the rest are none. */
+const CONTROL_NO = { 1: 'left', 3: 'left', 2: 'right', 4: 'right', 8: 'both' };
+const sideOf = (s) => (/BEIDSEITIG/.test(s) ? 'both' : /RECH/.test(s) ? 'right' : /(^|_)LINK/.test(s) ? 'left' : null);   // (BLINKEN has LINK in it)
+function turnByName(v, x) {
+    // (off, and the lock, alarm, announcement and reversing flashes: none)
+    if (typeof x !== 'string' || /AUS$|^BLINKEN$|ANKUEND|QUITT|DWA|REVERS|UEBERFALL/.test(x)) return null;
+    if (/WARN|CRASH/.test(x)) return 'both';
+    const c = v && typeof v === 'object' ? v.controlIndicateDirection : undefined;
+    const byStalk = typeof c === 'number' ? CONTROL_NO[c] || null : typeof c === 'string' ? sideOf(c) : null;
+    return byStalk || (/BLINKEN|RECH|LINK/.test(x) ? sideOf(x) : null);
+}
+function turnOf(v) { const x = v && typeof v === 'object' ? v.activeFunctionIndicateDirection : v; return (typeof x === 'number' ? TURN_NO[x] : TURN[x]) || turnByName(v, x); }
 
 /* The car's lamp beat (Light.Indicators): { on (a lamp lit: statusIndicateDirection left, right or both), sync (its
  * statusIndicateDirectionStop: synchronise or a new beat), fast (frequencyIndicateDirection: the failed-bulb beat) }. */
@@ -174,28 +188,37 @@ function start(opts) {
     };
     /** a turn signal message (either field): a new signal starts over (StatusFunctionsIndicators2's own change: the
      * first flash's start); the same one again is a flash's start when it comes 0.4 of a beat or more after the last
-     * (the ~80 ms repeat not), or soon after the signal's start before any (the first flash). A gap of about half the
-     * period: the failed-bulb beat (no lamp message to say it; a lost message makes a gap longer, never shorter); two
-     * of about the period in a row: the normal one again. */
-    let votes = 0, lastStart = 0;      // lastStart: the last flash start taken (an edge or not: the fit may merge it)
+     * (the ~80 ms repeat not), or soon after the signal's start before any (the first flash). Only the very same
+     * message again is a repeat: one that changed with the side staying (a tap becoming a held signal, #323) comes when
+     * it happens, not at a flash. A changed message has its own ~80 ms echo (#323,
+     * 2.1.30's log): the first message 0.3 of a beat or less after a changed one is none. Three gaps in
+     * a row of about half the period: the failed-bulb beat; two of about the period: the normal one again. */
+    let votes = 0, lastStart = 0, lastMsg = {}, changedAt = 0;      // lastStart: the last flash start taken (an edge or not: the fit may merge it)
     const turnMsg = (x, two) => {
-        const t = turnOf(x), at = now();
+        const t = turnOf(x), at = now(), field = two ? 2 : 1;
+        const key = JSON.stringify(x && typeof x === 'object' ? [x.controlIndicateDirection, x.activeFunctionIndicateDirection] : x);
         if (t !== v.turn) {
             tell(at);
-            v.turn = t; v.turnAt = at; v.beatMs = null; v.lastEdge = 0; v.edges = 0; v.offs = 0; ks = []; es = []; src = null; reps = 0; votes = 0; lastStart = 0; told = false;
+            v.turn = t; v.turnAt = at; v.beatMs = null; v.lastEdge = 0; v.edges = 0; v.offs = 0; ks = []; es = []; src = null; reps = 0; votes = 0; lastStart = 0; changedAt = 0; told = false;
+            lastMsg = { [field]: key };
             if (t && two) { lastStart = at; if (take('rep') && edge(at)) src = 'rep'; }
             return;
         }
-        if (!t) return;
+        const same = lastMsg[field] === undefined || lastMsg[field] === key;      // (this field's first: sent at a flash too)
+        lastMsg[field] = key;
+        if (!same) changedAt = at;
+        const echo = same && changedAt && at - changedAt < 0.3 * beatOf(v);
+        if (same) changedAt = 0;
+        if (!t || !same) return;
         reps++;
         const g = at - (lastStart || v.turnAt), first = !lastStart && g < 0.25 * beatOf(v);
         // the ~80 ms repeat: none of a flash's start, but a sign the car sends its beat (as the lamp's off: wait for the next)
-        if (!first && g < 0.4 * beatOf(v)) { if (src === 'rep') v.offs++; return; }
+        if (!first && (g < 0.4 * beatOf(v) || echo)) { if (src === 'rep') v.offs++; return; }
         const had = lastStart; lastStart = at;
         if (had && (src === 'rep' || src === null)) {
             const r = g / v.periodMs, flip = v.fast ? r > 0.8 && r < 1.25 : r > 0.35 && r < 0.65;
             votes = flip ? votes + 1 : 0;
-            if (votes >= (v.fast ? 2 : 1)) { v.fast = !v.fast; v.beatMs = null; ks = []; es = []; votes = 0; }
+            if (votes >= (v.fast ? 2 : 3)) { v.fast = !v.fast; v.beatMs = null; ks = []; es = []; votes = 0; }
         }
         if (take('rep') && edge(at)) { src = 'rep'; tell(at); }
     };
