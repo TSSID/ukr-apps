@@ -2,6 +2,7 @@
 // Bounded flash patterns and cleanup without OEM suppression.
 const {replyTo}=require('./tasu');
 const {config}=require('./flash-config');
+const Link=require('./flm-link');
 const Feedback=require('./feedback');
 const units=Object.freeze([{address:0x43,index:'0F26C0',side:'left'},{address:0x44,index:'0F26D0',side:'right'}]);
 const hex=b=>Array.from(b||[]).map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join('');
@@ -101,7 +102,7 @@ class ManualFlash {
    const rec={at:new Date().toISOString(),side:m.side,tx:hex([sid,...data]),elapsedMs:began===null?null:sentAt-began};this.trace.push(rec);
    try{
     if(!this.diag.available)throw Error('TASU unavailable');
-    const u=await this.diag.physical(m.address,sid,data,800,replyTo(sid,data),{maxRetries:0,callTimeoutMs:1000,hardTimeoutMs:1800,pendingTimeoutMs:1000});
+    const u=sid===0x22 ? await Link.read(this.diag,m.address,data,check,rec,this.sleep) : await this.diag.physical(m.address,sid,data,800,replyTo(sid,data),{maxRetries:0,callTimeoutMs:1000,hardTimeoutMs:1800,pendingTimeoutMs:1000});
     rec.rx=u?hex(u):'TIMEOUT';
     if(!u||u[0]!==sid+0x40||!replyTo(sid,data)(u))throw Error('FLM '+m.side+' '+rec.tx+' reply '+rec.rx);
     return u;

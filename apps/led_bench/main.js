@@ -10,7 +10,8 @@ const Release=require('./release-status');
 const Timing=require('./timing');
 const {LeverTrigger,LeverObservation}=require('./lever-trigger');
 const ua=require('./uk');
-const VERSION='0.1.3';
+const Link=require('./flm-link');
+const VERSION='0.1.4';
 mgu.run({async start(ctx){
  const {ui,settings,log}=ctx, capture=new Capture(),reader=new Reader(ctx.signals,log);
  const monitor=new Monitor(Date.now,ctx.app&&ctx.app.startReason);
@@ -49,6 +50,7 @@ mgu.run({async start(ctx){
  const leverSignal=()=>leverObservation.snapshot(Date.now(),lightProviderAvailable());
  const serviceVisible=()=>ui.isVisible('DIAGNOSTICS')||ui.isVisible('ADVANCED')||ui.isVisible('LOGS');
  const output=(id,s)=>ui.text(id,ua(s));
+ let linkResults=[],linkText='Ліва та права фари · лише читання';
  let firstCommandMs=null;
  const update=()=>{
    const locked=isLocked();
@@ -75,6 +77,7 @@ mgu.run({async start(ctx){
    }
    if(ui.isVisible('LOGS'))updateLogs();
    if(ui.isVisible('ADVANCED')){
+     output('FLM_LINK',linkText);
      const c=capture.snapshot();
      output('DIAG_CAPTURE',connectionState+' | '+c.reason+' | Reads '+c.rawCount+' | Errors '+c.failures+' | '+feedbackStatus+(lastError?' | '+lastError:''));
    }
@@ -142,7 +145,7 @@ mgu.run({async start(ctx){
      task=flash.run({...cfg,pullStamp,fast:settings.get('fastTest')===true},runAllowed,update);
      await task;
      attempt.outcome=flash.status.startsWith('Time limit')?'cycle time limit reached':'finished';
-   }catch(e){attempt.error=String(e.message||e);lastError=attempt.error;attempt.outcome='failed or cancelled';log.warn(lastError)}
+   }catch(e){attempt.error=String(e.message||e);lastError=Link.describe(attempt.error,flash.trace);attempt.outcome='failed or cancelled';log.warn(lastError)}
    finally{
      attempt.endedAt=new Date().toISOString();
      // Only attach this run's trace when ManualFlash actually started a new run.
@@ -172,7 +175,7 @@ mgu.run({async start(ctx){
    const previousTrace=flash.trace;let finishAttempt;
    flashTask=new Promise(resolve=>{finishAttempt=resolve});
    try{await flash.recover(allowed,update);attempt.outcome='recovery acknowledged';autoRecoveryAttempted=false}
-   catch(e){attempt.error=String(e.message||e);lastError=attempt.error;attempt.outcome='recovery failed';log.warn(lastError)}
+   catch(e){attempt.error=String(e.message||e);lastError=Link.describe(attempt.error,flash.trace);attempt.outcome='recovery failed';log.warn(lastError)}
    finally{
      attempt.endedAt=new Date().toISOString();attempt.newTrace=flash.trace!==previousTrace;
      try{flashExport=saveFlashAttempt(attempt)}catch(e){flashExportError=String(e.message||e);log.warn('Recovery autosave: '+flashExportError)}
@@ -256,13 +259,30 @@ mgu.run({async start(ctx){
    }catch(e){if(token===generation){connectionState=reader.index?'BDC OK; E3B8 failed':'BDC identification failed';lastError=String(e.message||e);log.warn(lastError)}}
    finally{pending=false;update()}
  }
+ handler('BTN_FLM_LINK',async()=>{
+   if(!valid())return;
+   if(pending||flash.running||flash.reading||capture.active||isLocked()){
+    linkText=isLocked()?'Спершу відновіть штатне світло':'Зачекайте завершення операції';update();return;
+   }
+   if(!reader.diag.available){linkText='Немає зв’язку з TASU';update();return;}
+   const token=++generation;
+   pending=true;linkResults=[];linkText='Перевірка FLM…';update();
+   const active=()=>token===generation&&valid()&&!flash.running&&!isLocked();
+   try{
+    await Link.probe(reader.diag,active,rows=>{
+     linkResults=rows;
+     linkText=rows.map(r=>r.side+' '+r.result+(r.retries?' (повтор)':'')).join(' · ');
+     update();
+    });
+   }finally{pending=false;if(!active())linkText='Перевірку скасовано';update();}
+ });
  handler('BTN_CHECK',()=>checkConnection(false));
  handler('BTN_START',()=>checkConnection(true));
  handler('BTN_STOP',()=>{stop('Stopped manually');update()});
  function buildReport(){
    return {app:'led_bench',version:VERSION,at:new Date().toISOString(),guard:guard.snapshot(),
      bdcIndex:reader.index,identityReply:reader.identityReply,connectionState,lastError,
-     tasuAvailable:reader.diag.available,tasuError:reader.diag.error||null,trace:reader.trace.slice(),
+     linkResults,tasuAvailable:reader.diag.available,tasuError:reader.diag.error||null,trace:reader.trace.slice(),
      physicalActuation:flash.trace.some(x=>x.tx.startsWith('3101')),manualFlash:{status:flash.status,trace:flash.trace.slice(),cleanupUnconfirmed:flash.cleanupUnconfirmed,config:flash.config,fastTest:flash.fast,stepsCompleted:flash.stepsCompleted,cyclesCompleted:flash.config?Math.floor(flash.stepsCompleted/flash.config.steps.length):0,elapsedMs:flash.elapsedMs,timing:Timing.summarize(flash.trace),release:Release.summarize(flash.trace,flash.cleanupUnconfirmed)},combinedSignal:lastCombined,capture:capture.snapshot(),flmFeedback:feedback.slice(),decodedFeedback:feedback.map(Feedback.sampleState),overrideReadiness:Feedback.limits,backgroundMonitor:monitor.snapshot(),leverTrigger:lever.snapshot(),leverObservation:leverSignal(),feedbackStatus};
  }
  function writeReport(file,report){
