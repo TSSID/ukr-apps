@@ -1,0 +1,15 @@
+{
+  "id": "iteriodev_dtcscan",
+  "version": "1.2.2",
+  "title": "Fault Codes",
+  "description": "Зчитує та стирає коди помилок блоків авто, показує повідомлення Check Control.",
+  "mguHmi": [
+    "ID8"
+  ],
+  "needs": [
+    "renderer"
+  ],
+  "requires": {
+    "mgu-deploy": "0.7.5"
+  }
+}

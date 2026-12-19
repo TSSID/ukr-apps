@@ -1,0 +1,12 @@
+{
+  "id": "iteriodev_dynomode",
+  "version": "1.2.2",
+  "title": "Dyno Mode",
+  "description": "Вмикає режим для перевірки BMW xDrive серії G на двоколісному диностенді.",
+  "mguHmi": [
+    "ID8"
+  ],
+  "needs": [
+    "renderer"
+  ]
+}

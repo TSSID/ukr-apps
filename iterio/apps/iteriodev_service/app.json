@@ -1,0 +1,15 @@
+{
+  "id": "iteriodev_service",
+  "version": "1.0.2",
+  "title": "Service",
+  "description": "Показує терміни заміни оливи, гальмівної рідини та інших робіт за даними авто.",
+  "mguHmi": [
+    "ID8"
+  ],
+  "needs": [
+    "renderer"
+  ],
+  "requires": {
+    "mgu-deploy": "0.7.5"
+  }
+}

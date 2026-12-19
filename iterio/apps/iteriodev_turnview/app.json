@@ -1,0 +1,17 @@
+{
+  "id": "iteriodev_turnview",
+  "version": "1.7.3",
+  "title": "Turn View",
+  "description": "Виводить зображення передньої камери та напрямок повороту на панель приладів.",
+  "mguHmi": [
+    "ID7",
+    "ID8"
+  ],
+  "needs": [
+    "renderer"
+  ],
+  "requires": {
+    "iteriodev-turnview": "0.11.1",
+    "mgu-deploy": "0.7.5"
+  }
+}

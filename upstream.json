@@ -1,0 +1,312 @@
+{
+  "iteriodev_ambient": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_ambient",
+    "original": "1.4.5",
+    "ukrApps": "1.4.5",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "iteriodev_cardash": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_cardash",
+    "original": "1.5.1",
+    "ukrApps": "1.5.1",
+    "systems": [
+      "ID8"
+    ]
+  },
+  "iteriodev_draggy": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_draggy",
+    "original": "1.2.2",
+    "ukrApps": "1.2.2",
+    "systems": [
+      "ID8"
+    ]
+  },
+  "iteriodev_dtcscan": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_dtcscan",
+    "original": "1.2.2",
+    "ukrApps": "1.2.2",
+    "systems": [
+      "ID8"
+    ]
+  },
+  "iteriodev_dynomode": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_dynomode",
+    "original": "1.2.2",
+    "ukrApps": "1.2.2",
+    "systems": [
+      "ID8"
+    ]
+  },
+  "iteriodev_edrive": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_edrive",
+    "original": "1.1.2",
+    "ukrApps": "1.1.2",
+    "systems": [
+      "ID8"
+    ]
+  },
+  "iteriodev_liveadjust": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_liveadjust",
+    "original": "1.2.2",
+    "ukrApps": "1.2.2",
+    "systems": [
+      "ID8"
+    ]
+  },
+  "iteriodev_overlays": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_overlays",
+    "original": "1.5.2",
+    "ukrApps": "1.5.2",
+    "systems": [
+      "ID8"
+    ]
+  },
+  "iteriodev_seats": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_seats",
+    "original": "1.6.6",
+    "ukrApps": "1.6.6",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "iteriodev_service": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_service",
+    "original": "1.0.2",
+    "ukrApps": "1.0.2",
+    "systems": [
+      "ID8"
+    ]
+  },
+  "iteriodev_sysmonitor": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_sysmonitor",
+    "original": "1.0.1",
+    "ukrApps": "1.0.1",
+    "systems": [
+      "ID8"
+    ]
+  },
+  "iteriodev_tailscale": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_tailscale",
+    "original": "1.2.2",
+    "ukrApps": "1.2.2",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "iteriodev_turnview": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/iteriodev_turnview",
+    "original": "1.7.3",
+    "ukrApps": "1.7.3",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "oap-driverecorder-next": {
+    "repository": "IterioDev/car-apps",
+    "revision": "9eb0f6a84ca497f4b73f2ec59a05b0f46f813c60",
+    "path": "apps/oap-driverecorder-next",
+    "original": "2.5.4",
+    "ukrApps": "2.5.4",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "ambient_config": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/ambient_config",
+    "original": "2.8.23",
+    "ukrApps": "2.8.25",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "brake_test": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/brake_test",
+    "original": "1.5.34",
+    "ukrApps": "1.5.34",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "car_vitals": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/car_vitals",
+    "original": "2.28.15",
+    "ukrApps": "2.28.16",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "doom": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/doom",
+    "original": "1.7.33",
+    "ukrApps": "1.7.33",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "draggy": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/draggy",
+    "original": "2.7.15",
+    "ukrApps": "2.7.16",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "dtc_scanner": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/dtc_scanner",
+    "original": "2.15.10",
+    "ukrApps": "2.15.10",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "dyno": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/dyno",
+    "original": "1.7.0",
+    "ukrApps": "1.7.0",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "edrive": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/edrive",
+    "original": "2.11.24",
+    "ukrApps": "2.11.24",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "gforce": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/gforce",
+    "original": "1.7.8",
+    "ukrApps": "1.7.8",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "live_adjustments": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/live_adjustments",
+    "original": "0.9.27",
+    "ukrApps": "0.9.30",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "live_data": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/live_data",
+    "original": "1.2.20",
+    "ukrApps": "1.2.20",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "redline": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/redline",
+    "original": "2.1.34",
+    "ukrApps": "2.1.35",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "service": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/service",
+    "original": "1.7.11",
+    "ukrApps": "1.7.12",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "warmup": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/warmup",
+    "original": "1.12.13",
+    "ukrApps": "1.12.14",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  },
+  "zf8hp": {
+    "repository": "cauliflowermossgrape/idrive7-apps",
+    "revision": "ae2776251708a2aa32d6a78d62c9c619931f39ba",
+    "path": "apps/zf8hp",
+    "original": "1.5.21",
+    "ukrApps": "1.5.22",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
+  }
+}

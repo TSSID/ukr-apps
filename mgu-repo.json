@@ -1,33 +1,47 @@
 {
   "schema": 1,
-  "apps": {
-    "path": "apps/*",
-    "manifest": "app.json",
-    "icon": "icon.png",
-    "build": {
-      "python": "kit/tools/build.py",
-      "args": [
-        "{id}"
-      ],
-      "sdk": "oap-sdk",
-      "output": "dist/{id}@{version}.tgz",
-      "network": [
-        "doom"
-      ],
-      "shared": [
-        "kit/runtime",
-        "kit/platform",
-        "kit/localization",
-        "kit/tools/build.py",
-        "kit/tools/pack_data.py",
-        "kit/tools/localize.py",
-        "kit/tools/locale-revisions.json",
-        "kit/tools/oapgen",
-        "oap-sdk",
-        "LICENSE"
-      ]
+  "apps": [
+    {
+      "path": "apps/*",
+      "manifest": "app.json",
+      "icon": "icon.png",
+      "build": {
+        "python": "kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz",
+        "network": [
+          "doom"
+        ],
+        "shared": [
+          "kit/runtime",
+          "kit/platform",
+          "kit/localization",
+          "kit/tools/build.py",
+          "kit/tools/pack_data.py",
+          "kit/tools/localize.py",
+          "kit/tools/locale-revisions.json",
+          "kit/tools/oapgen",
+          "oap-sdk",
+          "LICENSE"
+        ]
+      }
+    },
+    {
+      "path": "iterio/apps/*",
+      "build": {
+        "node": "iterio/tools/prebuilt.js",
+        "output": "{dir}/{id}@{version}.tgz",
+        "shared": [
+          "iterio/tools/prebuilt.js",
+          "iterio/LICENSE.md"
+        ]
+      },
+      "uninstallable": true
     }
-  },
+  ],
   "tools": [
     {
       "id": "idrive7-renderd",

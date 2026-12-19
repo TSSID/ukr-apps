@@ -1,0 +1,15 @@
+{
+  "id": "iteriodev_liveadjust",
+  "version": "1.2.2",
+  "title": "Live Adjustments",
+  "description": "Перемикає карти й доступні параметри двигуна з прошивкою MHD або MG Flasher.",
+  "mguHmi": [
+    "ID8"
+  ],
+  "needs": [
+    "renderer"
+  ],
+  "requires": {
+    "mgu-deploy": "0.7.5"
+  }
+}
