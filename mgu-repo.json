@@ -227,7 +227,7 @@
       "requires": {
         "waze-on-cluster": "0.15.0"
       },
-      "title": "Ways Cluster",
+      "title": "Waze Кластер",
       "description": "Показує карту з CarPlay або Android Auto на панелі приладів."
     }
   ]

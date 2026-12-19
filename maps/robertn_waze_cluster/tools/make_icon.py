@@ -1,34 +1,33 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Robert Nisipeanu
+# UkrApps: new cluster dial and navigation cursor, transparent BMW tile.
+import math
 import sys
 from PIL import Image, ImageDraw
 
-# 140x140 tile icon, glyph centred with ~24px transparent padding.
-# Supersampled 4x then downscaled for smooth edges.
-# Glyph: a navigation cursor (an upward arrow with a notched base), for the
-# map on the cluster.
-out = sys.argv[1]
-S = 4
-N = 140 * S
-pad = 24 * S
-img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
-d = ImageDraw.Draw(img)
+S = 6
+img = Image.new("RGBA", (140*S, 140*S))
+draw = ImageDraw.Draw(img)
 
-cx = N // 2
-top = pad
-bottom = N - pad
-half = (N - 2 * pad) // 2
-notch = (bottom - top) * 0.32   # how far the base notch rises toward the apex
-col = (235, 238, 242, 255)
+def point(angle, radius):
+    a = math.radians(angle)
+    return (round((70+radius*math.cos(a))*S), round((78+radius*math.sin(a))*S))
 
-# apex, bottom-right, centre notch, bottom-left
-d.polygon([
-    (cx, top),
-    (cx + half, bottom),
-    (cx, bottom - notch),
-    (cx - half, bottom),
-], fill=col)
+def arc(start, end, radius, width, color):
+    draw.line([point(i, radius) for i in range(start, end+1)], fill=color, width=width*S)
+    r = width*S//2
+    for angle in (start, end):
+        x, y = point(angle, radius)
+        draw.ellipse((x-r, y-r, x+r, y+r), fill=color)
 
-img = img.resize((140, 140), Image.LANCZOS)
-img.save(out)
-print("wrote", out, img.size)
+def shape(points, color):
+    draw.polygon([(x*S,y*S) for x,y in points], fill=color)
+
+arc(154, 326, 48, 7, '#52dfff')
+arc(338, 386, 48, 7, '#328aff')
+for angle in range(162, 380, 18):
+    draw.line([point(angle, 39), point(angle, 32 if angle%54==0 else 35)],
+              fill='#d6f8ff', width=3*S)
+shape([(70,50),(97,107),(70,94),(43,107)], '#f8fcff')
+shape([(70,50),(97,107),(70,94)], '#9cecff')
+img.resize((140,140), Image.Resampling.LANCZOS).save(sys.argv[1])
