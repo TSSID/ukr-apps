@@ -195,7 +195,7 @@ class Page {
         const info = playing ? 'Playing on the ' + what + ' · ' + Math.ceil(hud.demoLeft() / 1000) + ' s'
             : why === 'moving' ? 'Stop the car to play the demo' : why === 'off' ? 'Pick a ' + (what === 'HUD' ? 'layout' : 'theme') + ' to play the demo'
                 : why ? 'The ' + what + ' is not drawing yet' : '';
-        if (info) cv.text(info, x - 16, y + 24, 15, playing ? C.blueHi : C.dim, { align: 'right', literal: false });
+        if (info && this.tab === "look") cv.text(info, x - 16, y + 24, 15, playing ? C.blueHi : C.dim, { align: 'right', literal: false });
         if (!why) cv.target(x, y, w, h, () => { if (hud.demoPlaying()) hud.stopDemo(); else hud.playDemo(); this.kick(); }, 'demo:play', h / 2);
     }
 
@@ -225,10 +225,10 @@ class Page {
         }
         if (id === 'map') return this.get('mapInTheme') ? 'Waze map · on' : 'Waze map · off';
         if (id === 'badge') return badges.text(this.get('badge'), this.get('badgeBMW') === true) || 'none';
-        if (id === 'alerts') { const n = WARN_KEYS.filter((k) => this.get(k) > 0).length; return n ? n + ' warning' + (n > 1 ? 's' : '') + ' on' : 'warnings off'; }
-        if (id === 'gmeter') return this.optLabel('gRange', this.get('gRange')) + ' · trail ' + this.optLabel('gTrail', this.get('gTrail')).toLowerCase();
+        if (id === 'alerts') { const n = WARN_KEYS.filter((k) => this.get(k) > 0).length; return n ? 'Увімкнено: ' + n : 'warnings off'; }
+        if (id === 'gmeter') return this.optLabel('gRange', this.get('gRange')) + ' · слід ' + this.optLabel('gTrail', this.get('gTrail')).toLowerCase();
         if (id === 'colours') return this.valueText('hudTheme').replace(/ \(.*\)$/, '');
-        if (id === 'settings') return (this.get('units') === 'metric' ? 'km/h' : 'mph') + ' · ' + fmtInt(this.get('redline')) + ' rpm';
+        if (id === 'settings') return (this.get('units') === 'metric' ? 'km/h' : 'mph') + ' · ' + fmtInt(this.get('redline')) + ' об/хв';
         return '';
     }
 
@@ -291,22 +291,26 @@ class Page {
         looks.forEach((v, i) => {
             const x = CX + (i % cols) * (cw + gap), y = y0 + Math.floor(i / cols) * (ch + gap), sel = v === shown;
             glass(cv, x, y, cw, ch, sel);
-            const ih = Math.min(ch - 82, (cw - 20) * 0.624), iw = ih / 0.624;
-            this.picture(cv, v, 'big', x + (cw - iw) / 2, y + 10, iw, ih);
-            const ty = y + 10 + ih + 22;
-            cv.text(v === 'off' ? 'Off' : this.layoutName(v), x + 12, ty, 17, '#ffffff', { font: 'bold', literal: false });
-            cv.text(this.tag(v), x + cw - 12, ty, 12, C.dim, { align: 'right', literal: false });
+            const mid = x + cw / 2, foot = y + ch - 37;
+            const ih = Math.min(ch - 91, (cw - 16) * 0.624), iw = ih / 0.624;
+            this.picture(cv, v, 'big', mid - iw / 2, y + 7, iw, ih);
+            const line = (str, baseline, size, colour, font) => {
+                const style = {font, align: 'center'};
+                const width = cv.textWidth(str, size, style);
+                cv.text(str, mid, baseline, size * Math.min(1, (cw - 16) / Math.max(1, width)), colour, style);
+            };
+            line(v === 'off' ? 'Штатна' : this.layoutName(v), foot - 24, 17, '#ffffff', 'bold');
+            line(v === 'off' ? 'Без віджетів' : this.tag(v), foot - 6, 14, C.dim, 'label');
             if (v === 'off') {
-                // the off switch: BMW's own HUD in every drive mode
                 cv.target(x, y, cw, ch, () => { this.set('byMode', false); this.chooseLayout('hudLayout', 'off'); }, 'look:off', 16);
-                cv.text(sel ? 'HUD is off' : 'Tap to turn the HUD off', x + 12, ty + 30, 14, sel ? C.blueHi : C.dim, { literal: false });
+                line(sel ? 'Вимкнено' : 'Вимкнути', foot + 20, 14, sel ? C.blueHi : C.dim, 'label');
                 return;
             }
-            cv.target(x, y, cw, ih + 20, () => this.chooseLayout(this.lookKey(), v), 'look:' + v, 16);
-            let cx = x + 12;
-            MODES.forEach((m) => {
+            cv.target(x, y, cw, foot - y - 3, () => this.chooseLayout(this.lookKey(), v), 'look:' + v, 16);
+            const labels = ['Комф.', 'Sport', 'Eco Pro'], chip = (cw - 20) / 3;
+            MODES.forEach((m, n) => {
                 const lit = this.get(m[0]) === v;
-                cx += miniChip(cv, cx, ty + 12, m[1], lit, () => this.chooseLayout(m[0], lit ? 'off' : v), 'mode:' + v + ':' + m[0]) + 6;
+                miniChip(cv, x + 6 + n * (chip + 4), foot, labels[n], lit, () => this.chooseLayout(m[0], lit ? 'off' : v), 'mode:' + v + ':' + m[0], chip);
             });
         });
         // under the cards: switching with the drive mode, and what shows when it doesn't
@@ -351,10 +355,18 @@ class Page {
         if (!slots.some((x) => x.id === this.slot)) this.slot = slots[0].id;
         // which layout: chips; Reset on the right
         label(cv, CX, 70, this.layoutName(lay) + ' · readout slots');
-        let cx = CX;
-        this.slotLayouts().forEach((v) => { cx += chip(cv, cx, 82, this.layoutName(v), v === lay, () => { this.slotLayout = v; this.kick(); }, 'slots:' + v) + 8; });
-        const rw = cv.textWidth('Reset slots', 16, { font: 'bold', literal: false }) + 30;
-        chip(cv, CX + 700 - rw, 82, 'Reset slots', false, () => { slots.forEach((x) => this.hud.setSlot(lay, x.id, null)); this.kick(); }, 'slots:reset');
+        const layouts = this.slotLayouts(), reset = 'Скинути';
+        const rw = cv.textWidth(reset, 16, { font: 'bold' }) + 30;
+        const width = (700 - rw - 6 * layouts.length) / layouts.length;
+        layouts.forEach((v, i) => {
+            const title = this.layoutName(v);
+            const x = CX + (width + 6) * i, active = v === lay;
+            cv.roundRect(x, 82, width, 36, 18, active ? C.blue : '#ffffff12');
+            const size = Math.min(16, 16 * (width - 8) / Math.max(1, cv.textWidth(title, 16, {font:'bold'})));
+            cv.text(title, x + width / 2, 105, size, active ? '#ffffff' : C.off, {align:'center',font:'bold'});
+            cv.target(x, 82, width, 36, () => { this.slotLayout = v; this.kick(); }, 'slots:' + v, 18);
+        });
+        chip(cv, CX + 700 - rw, 82, reset, false, () => { slots.forEach((x) => this.hud.setSlot(lay, x.id, null)); this.kick(); }, 'slots:reset');
         // the slots
         // more than 8 slots (Dyno's 13): two columns of compact rows, the name and value only
         const lw = 700, two = slots.length > 8, per = two ? Math.ceil(slots.length / 2) : slots.length;
@@ -776,10 +788,11 @@ function chip(cv, x, y, text, on, run, key) {
     return w;
 }
 /** A small chip (the HUD cards' drive modes). */
-function miniChip(cv, x, y, text, on, run, key) {
-    const w = cv.textWidth(text, 13, { font: 'bold', literal: false }) + 18, h = 28;
+function miniChip(cv, x, y, text, on, run, key, w) {
+    const h = 30, font = { font: 'bold', literal: true, align: 'center' };
+    const size = 13 * Math.min(1, (w - 5) / Math.max(1, cv.textWidth(text, 13, font)));
     cv.roundRect(x, y, w, h, h / 2, on ? C.blue : '#ffffff12');
-    cv.text(text, x + w / 2, y + 19, 13, on ? '#ffffff' : C.off, { align: 'center', font: 'bold', literal: false });
+    cv.text(text, x + w / 2, y + 20, size, on ? '#ffffff' : C.off, font);
     cv.target(x, y, w, h, run, key, h / 2);
     return w;
 }

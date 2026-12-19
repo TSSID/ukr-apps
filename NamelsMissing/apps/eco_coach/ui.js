@@ -114,7 +114,7 @@ function speedMap(cv, t, v) {
 
     G.panel(cv, t, 1084, Y0, 492, PH, 'Gear by speed');
     G.table(cv, t, 1104, Y0 + 62, 452, [
-        { label: 'Speed', w: 120 }, { label: 'Usual', w: 100, align: 'right' }, { label: 'Best', w: 100, align: 'right' }, { label: 'Saves', w: 132, align: 'right' },
+        { label: 'Speed', w: 120 }, { label: 'Usual', w: 100, align: 'right' }, { label: 'Оптим.', w: 100, align: 'right' }, { label: 'Saves', w: 132, align: 'right' },
     ], v.gears.slice(0, 7).map((g) => [g.band + ' km/h', String(g.usual), { text: String(g.best), color: g.best !== g.usual ? GOOD : t.text },
         g.best !== g.usual ? g.saving.toFixed(1) + ' %' : '-']), { empty: 'Needs 3 samples per gear', rowH: 40, size: 22 });
     cv.text(v.modelText, 1104, 488, 18, t.dim);

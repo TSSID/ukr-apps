@@ -19,10 +19,10 @@ function makeUi(G) {
     function ascii(v) { return String(v === undefined || v === null ? '' : v).replace(/[^\x20-\x7e]/g, '?'); }
     function fit(cv, value, size, width, opts) {
         const o = Object.assign({}, opts || {}, LIT);
-        let s = ascii(value);
+        let s = require('./kit/i18n').t(ascii(value));
         if (cv.textWidth(s, size, o) <= width) return s;
         while (s.length > 1 && cv.textWidth(s + '...', size, o) > width) s = s.slice(0, -1);
-        return s.trim() + '...';
+        return s.trim() + '…';
     }
     function label(cv, text, x, y, size, color, width, opts) {
         const o = Object.assign({}, opts || {}, LIT);

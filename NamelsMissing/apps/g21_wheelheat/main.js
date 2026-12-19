@@ -1406,8 +1406,8 @@ mgu.run({
                         entry.error ? t.warn : /ECU ACK|VEHICLE ON|SESSION START/.test(entry.text) ?
                             t.accent : t.text, { font: 'num' });
                 }
-                text(cv, 'SWIPE UP/DOWN or use OLDER/NEWER | ' + lines.length +
-                    ' lines | ' + (start + 1) + '-' + Math.min(start + 13, lines.length),
+                text(cv, 'Гортайте журнал | ' + lines.length +
+                    ' рядків | ' + (start + 1) + '-' + Math.min(start + 13, lines.length),
                 56, 495, 17, t.dim);
             }
             return ctx.ui.image('MAIN_GFX', cv);

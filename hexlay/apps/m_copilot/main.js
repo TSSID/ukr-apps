@@ -1535,7 +1535,7 @@ mgu.run({
             const numY = 76 + bigSz * 0.96;
             const gw0 = cv.text(String(tot.green), lx, numY, bigSz, t.text, { font: 'num', literal: true });
             cv.text(' / ' + tot.total, lx + gw0 + 4, numY - 2, subSz, t.dim, { font: 'num', literal: true });
-            cv.text(pct + '% ready', lx + lw, numY - 2, Math.min(sz(cv, 13), 18), tot.green > 0 ? S.OK : t.dim, { align: 'right', literal: true });
+            cv.text(pct + '% готово', lx + lw, numY - 2, Math.min(sz(cv, 13), 18), tot.green > 0 ? S.OK : t.dim, { align: 'right', literal: true });
 
             statusBar(lx, numY + 16, lw, 4, tot);
 
@@ -1578,7 +1578,7 @@ mgu.run({
             G.panelExact(cv, t, rx, 44, rw, bottom - 44, selCat.panelTitle);
 
             // Inline status counts right-aligned in the header strip (replaces old bottom legend)
-            const pills = [['green', sc.green + ' ready'], ['amber', sc.amber + ' waiting'], ['red', sc.red + ' failed'], ['grey', sc.grey + ' n/a']]
+            const pills = [['green', 'Готово: ' + sc.green], ['amber', 'Очікують: ' + sc.amber], ['red', 'Помилки: ' + sc.red], ['grey', 'Н/Д: ' + sc.grey]]
                 .filter((p) => sc[p[0]] > 0);
             const ps = Math.min(sz(cv, 11), 16);
             let px = rx + rw;

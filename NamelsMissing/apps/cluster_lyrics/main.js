@@ -85,7 +85,7 @@ mgu.run({
             updateButtons();
         }
         function updateButtons() {
-            ui.text('BTN_KOMBI', 'KOMBI lyrics: ' + (boot.active() ? 'On' : 'Off'));
+            ui.text('BTN_KOMBI', 'KOMBI lyrics: ' + (boot.active() ? 'увімк.' : 'вимк.'));
             ui.text('BTN_PAGE', page === 'NOW' ? 'Setup' : page === 'SETUP' ? 'Log' : 'Now playing');
             ui.text('BTN_ACTION', page === 'NOW' ? 'Reload lyrics' : page === 'SETUP' ? 'Import from USB' :
                 signOutArmedUntil > Date.now() ? 'Confirm sign-out' : 'Sign out');
@@ -230,8 +230,8 @@ mgu.run({
                 shown ? 'shown in the map window' : 'requested - map window ' + (k.map.state || '?') +
                     (k.map.holder ? ' (held by ' + k.map.holder + ')' : '');
             cv.text('KOMBI: ' + kombiText, 48, 430, 21, shown ? '#2fd27a' : t.dim, { literal: true });
-            cv.text('Mode: ' + settings.display('kombiMode') + '  |  Delay: ' + settings.display('offsetMs') +
-                '  |  Internet: ' + http.status(), 48, 464, 19, t.dim, { literal: true });
+            cv.text('Режим: ' + settings.display('kombiMode') + '  ·  Затримка: ' + settings.display('offsetMs') +
+                '  ·  Інтернет: ' + require('./kit/i18n').t(http.status()), 48, 464, 19, t.dim, { literal: true });
             if (notice) cv.text(notice.slice(0, 110), 48, 498, 19, t.warn, { literal: true });
         }
         function renderSetup(cv, t) {
@@ -258,12 +258,12 @@ mgu.run({
         function renderLog(cv, t) {
             header(cv, t, 'LOG');
             const k = kombi.status();
-            cv.text('Renderer: ' + (k.ready ? 'connected ' + k.backend : 'offline') + '  |  map: ' + (k.map.state || '-') +
-                (k.map.holder ? ' holder=' + k.map.holder : '') + '  |  uploaded: ' + k.uploadedKb + ' KB' +
-                (k.lastRefused ? '  |  refused: ' + k.lastRefused.slice(0, 40) : ''), 48, 84, 19, t.dim, { literal: true });
-            cv.text('Autostart next boot: ' + (boot.autostartEnabled() ? 'On' : 'Off') +
-                '  |  This session: ' + (boot.active() ? 'On' : 'Off') +
-                '  |  Start reason: ' + ascii(background.startReason).slice(0, 28),
+            cv.text('Рушій: ' + (k.ready ? 'підключено ' + k.backend : 'немає зв’язку') + '  ·  карта: ' + (k.map.state || '-') +
+                (k.map.holder ? ' holder=' + k.map.holder : '') + '  ·  передано: ' + k.uploadedKb + ' KB' +
+                (k.lastRefused ? '  ·  відхилено: ' + k.lastRefused.slice(0, 40) : ''), 48, 84, 19, t.dim, { literal: true });
+            cv.text('Автозапуск: ' + (boot.autostartEnabled() ? 'увімк.' : 'вимк.') +
+                '  ·  Сеанс: ' + (boot.active() ? 'увімк.' : 'вимк.') +
+                '  ·  Причина: ' + ascii(background.startReason).slice(0, 28),
                 48, 114, 18, t.dim, { literal: true });
             const lines = events.slice(-12);
             if (!lines.length) cv.text('No events yet.', 48, 160, 21, t.dim, { literal: true });

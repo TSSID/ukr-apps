@@ -314,7 +314,7 @@ function drawLog(cv, t, m, control) {
         row.level === 'error' ? t.crit : row.level === 'warning' ? t.warn : row.level === 'success' ? t.accent : t.text,
         {font: 'num', cellWidth: 12, literal: true}));
     const range = (page.total ? page.start + 1 : 0) + '–' + (page.start + page.lines.length) + ' / ' + page.total + ' lines';
-    text(cv, m.error || 'Swipe or use OLDER / NEWER · ' + range, 55, 494, 19, m.error ? t.warn : t.dim);
+    text(cv, m.error || 'Гортайте журнал · ' + range, 55, 494, 19, m.error ? t.warn : t.dim);
 }
 
 module.exports = {drawDiagnostics, drawLog};

@@ -123,7 +123,10 @@ function makeUi(G, colors) {
             cv.roundRect(x, y, size, size, 12, withAlpha('#000000', 0.45));
             cv.strokeRoundRect(x, y, size, size, 12, 1.5, withAlpha(t.warn, 0.5));
             cv.text('NO LINK', x + size / 2, y + size / 2 - 4, 22, t.warn, {align: 'center', font: 'bold', spacing: 1.5});
-            paragraph(cv, locked || '', x + 20, y + size / 2 + 28, 16, t.dim, size - 40, 3);
+            if (locked && locked.includes('mgu-game-net') && locked.startsWith('Install ')) {
+                ['Установіть модуль', 'mgu-game-net', 'у MGU Store'].forEach((line, i) =>
+                    cv.text(line, x + size / 2, y + size / 2 + 28 + i * 21, 16, t.dim, {align:'center', literal:true}));
+            } else paragraph(cv, locked || '', x + 20, y + size / 2 + 28, 16, t.dim, size - 40, 3);
             return;
         }
         const n = code.getModuleCount(), quiet = 3, cell = Math.floor(size / (n + quiet * 2)), span = cell * (n + quiet * 2);
