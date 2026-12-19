@@ -2,7 +2,7 @@
   "id": "equalizer",
   "title": "Еквалайзер",
   "description": "Налаштовує частоти, гучність і профілі звучання аудіосистеми.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "vendor": "custom",
   "loggingId": "OA9E",
   "iconGlyph": "EQ",

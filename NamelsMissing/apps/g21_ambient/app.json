@@ -2,7 +2,7 @@
   "id": "g21_ambient",
   "title": "Підсвічування",
   "description": "Налаштовує кольори та яскравість підсвічування салону через блок BDC.",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "vendor": "G21 Offline Lab",
   "loggingId": "OAB1",
   "iconGlyph": "RGB",

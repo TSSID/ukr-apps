@@ -2,7 +2,7 @@
   "id": "idrive_hud_widgets",
   "title": "Віджети проєкції",
   "description": "Виводить на лобове скло передачу, оберти, наддув та температури. Потрібен cluster-render.",
-  "version": "0.15.10",
+  "version": "0.15.11",
   "vendor": "custom",
   "loggingId": "OAH1",
   "autostart": true,

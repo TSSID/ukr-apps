@@ -314,7 +314,7 @@
     "revision": "bfecc14c23053159a461fe39f8977fa9686d66bf",
     "path": "apps/cluster_themes",
     "original": "0.19.11",
-    "ukrApps": "0.19.11",
+    "ukrApps": "0.19.12",
     "systems": [
       "ID7"
     ]
@@ -324,7 +324,7 @@
     "revision": "bfecc14c23053159a461fe39f8977fa9686d66bf",
     "path": "apps/idrive_hud_widgets",
     "original": "0.15.10",
-    "ukrApps": "0.15.10",
+    "ukrApps": "0.15.11",
     "systems": [
       "ID7"
     ]
@@ -334,7 +334,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/active_sound",
     "original": "0.6.5",
-    "ukrApps": "0.6.5",
+    "ukrApps": "0.6.6",
     "systems": [
       "ID7"
     ]
@@ -344,7 +344,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/cluster_lyrics",
     "original": "0.1.6",
-    "ukrApps": "0.1.6",
+    "ukrApps": "0.1.7",
     "systems": [
       "ID7"
     ]
@@ -354,7 +354,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/custom_cluster",
     "original": "0.8.1",
-    "ukrApps": "0.8.1",
+    "ukrApps": "0.8.2",
     "systems": [
       "ID7"
     ]
@@ -364,7 +364,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/dpf_monitor",
     "original": "0.2.8",
-    "ukrApps": "0.2.8",
+    "ukrApps": "0.2.9",
     "systems": [
       "ID7"
     ]
@@ -374,7 +374,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/eco_coach",
     "original": "0.2.0",
-    "ukrApps": "0.2.0",
+    "ukrApps": "0.2.1",
     "systems": [
       "ID7"
     ]
@@ -384,7 +384,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/equalizer",
     "original": "0.5.0",
-    "ukrApps": "0.5.0",
+    "ukrApps": "0.5.1",
     "systems": [
       "ID7"
     ]
@@ -394,7 +394,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/g21_ambient",
     "original": "0.4.8",
-    "ukrApps": "0.4.8",
+    "ukrApps": "0.4.9",
     "systems": [
       "ID7"
     ]
@@ -404,7 +404,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/g21_wheelheat",
     "original": "0.6.3",
-    "ukrApps": "0.6.3",
+    "ukrApps": "0.6.4",
     "systems": [
       "ID7"
     ]
@@ -414,7 +414,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/gif_home",
     "original": "0.4.1",
-    "ukrApps": "0.4.1",
+    "ukrApps": "0.4.2",
     "systems": [
       "ID7"
     ]
@@ -424,7 +424,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/mgu_gamestation",
     "original": "0.18.0",
-    "ukrApps": "0.18.0",
+    "ukrApps": "0.18.1",
     "systems": [
       "ID7"
     ]
@@ -434,7 +434,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/mgu_phone_terminal",
     "original": "0.1.8",
-    "ukrApps": "0.1.8",
+    "ukrApps": "0.1.9",
     "systems": [
       "ID7"
     ]
@@ -444,7 +444,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/mgu_video_hub",
     "original": "0.4.9",
-    "ukrApps": "0.4.9",
+    "ukrApps": "0.4.10",
     "systems": [
       "ID7"
     ]
@@ -454,7 +454,7 @@
     "revision": "190168b5c6b6d1ef4c8ed7d566c3fda9abc0fe01",
     "path": "apps/m_copilot",
     "original": "2.0.0",
-    "ukrApps": "2.0.0",
+    "ukrApps": "2.0.1",
     "systems": [
       "ID7"
     ]

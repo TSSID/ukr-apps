@@ -2,7 +2,7 @@
   "id": "custom_cluster",
   "title": "Панель приладів",
   "description": "Налаштовує цифрові шкали, кольори та карту на панелі приладів.",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "vendor": "custom",
   "loggingId": "OAQ7",
   "iconGlyph": "CC",
