@@ -667,9 +667,9 @@
   "Night amber": "Нічний бурштин",
   "Ice white": "Крижаний білий",
   "Gear font": "Шрифт передач",
-  "Auto (Barlow on Arc and Dial, squared on Ramp)": "Авто (Barlow для дуги й циферблата, кутовий для схилу)",
-  "Ubuntu": "Ubuntu",
-  "Barlow": "Barlow",
+  "Auto (Barlow on Arc and Dial, squared on Ramp)": "Авто",
+  "Ubuntu": "Manrope",
+  "Barlow": "Manrope 800",
   "Readout labels": "Підписи показників",
   "Clearer (bigger, brighter)": "Чіткіше (більше та яскравіше)",
   "RPM shows as": "Формат обертів",
@@ -3786,5 +3786,7 @@
   "to other drivers.": "й небезпечно для інших водіїв.",
   "Tail lights: the body controller's functions can only switch a lamp on, not off.": "Задні ліхтарі. Блок кузова може лише ввімкнути їх.",
   "The channels are written back as they were and the headlights are the car's again.": "Відновлюються попередні налаштування та штатне керування фарами.",
-  "Learning (experimental)": "Навчання (експериментально)"
+  "Learning (experimental)": "Навчання (експериментально)",
+  "Roof hub driver side": "Стеля водія",
+  "Roof hub passenger side": "Стеля пасажира"
 }

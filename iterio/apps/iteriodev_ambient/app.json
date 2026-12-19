@@ -1,6 +1,6 @@
 {
   "id": "iteriodev_ambient",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "title": "Ambient Light",
   "description": "Змінює колір і яскравість окремих зон салону та зберігає стилі для режимів руху.",
   "mguHmi": [

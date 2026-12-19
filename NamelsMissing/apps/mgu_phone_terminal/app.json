@@ -2,7 +2,7 @@
   "id": "mgu_phone_terminal",
   "title": "Термінал телефона",
   "description": "Відкриває з телефона сеанс термінала MGU за QR-кодом.",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "vendor": "Jürgen",
   "loggingId": "OTRM",
   "iconGlyph": ">_",

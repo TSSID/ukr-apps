@@ -44,7 +44,7 @@ function ownAddress(interfaces) {
     return bridge.length === 1 ? bridge[0].address : wifi.length === 1 ? wifi[0].address : null;
 }
 const HEADERS = {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
-    'Content-Security-Policy': "default-src 'self' 'unsafe-inline' ws:; object-src 'none'; frame-ancestors 'none'"};
+    'Content-Security-Policy': "default-src 'self' 'unsafe-inline' ws:; font-src 'self' data:; object-src 'none'; frame-ancestors 'none'"};
 function reply(res, status, body, type) {
     const h = Object.assign({'Content-Type': type || 'text/plain; charset=utf-8'}, HEADERS);
     res.writeHead(status, h);

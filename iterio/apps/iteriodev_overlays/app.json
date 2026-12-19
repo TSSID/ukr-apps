@@ -1,6 +1,6 @@
 {
   "id": "iteriodev_overlays",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "title": "Overlays",
   "description": "Налаштовує ярлики, підігрів і вентиляцію на панелі клімату та індикатори перемикання.",
   "mguHmi": [

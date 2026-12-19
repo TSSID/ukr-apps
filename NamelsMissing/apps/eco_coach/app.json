@@ -2,7 +2,7 @@
   "id": "eco_coach",
   "title": "Екорадник",
   "description": "Аналізує витрату пального й підказує, як їздити економніше.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "vendor": "NamelsMissing",
   "loggingId": "OAEC",
   "iconGlyph": "ECO",

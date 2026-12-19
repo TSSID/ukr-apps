@@ -2,7 +2,7 @@
   "id": "m_copilot",
   "title": "M-Copilot",
   "description": "Відповідає на запитання про авто за даними датчиків і діагностики. Потребує інтернету та підключення сервісу ШІ.",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "vendor": "custom",
   "loggingId": "OAMC",
   "iconGlyph": "copilot",

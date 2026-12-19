@@ -3,13 +3,13 @@
   "title": "M Vitals",
   "description": "Live engine, thermal, intake / fuel / ignition, tyre and chassis gauges",
   "texts": {
-    "uk": {"title": "M Vitals", "description": "2.28.15 (1.0) · Оберти, наддув, температури, тиск пального, запалювання, стан шин і розподіл моменту."},
+    "uk": {"title": "M Vitals", "description": "Оберти, наддув, температури, тиск пального, запалювання, стан шин і розподіл моменту."},
     "zh-CN": {
       "title": "M 车辆仪表",
       "description": "实时显示发动机、温度、进气、燃油、点火、轮胎和底盘数据。"
     }
   },
-  "version": "2.28.16",
+  "version": "2.28.17",
   "vendor": "custom",
   "loggingId": "OA93",
   "iconGlyph": "gauge",
@@ -43,6 +43,7 @@
     "de.bmw.infotainment.drivingexcitement.FES": {
       "statusSwitchDriveDynamicSport2": "rs",
       "statusVehicleDynamicEngine": "rs",
+      "displaySportPowertrain": "s",
       "statusActualValueTorque2": "rs"
     },
     "de.bmw.infrastructure.analytics.BasicDataSet": {

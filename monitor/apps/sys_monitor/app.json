@@ -2,7 +2,7 @@
   "id": "sys_monitor",
   "title": "Монітор системи",
   "description": "Завантаження процесора, використання пам’яті та список процесів.",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "vendor": "custom",
   "loggingId": "OASM",
   "iconGlyph": "memory",

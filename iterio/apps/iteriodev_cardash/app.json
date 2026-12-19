@@ -1,6 +1,6 @@
 {
   "id": "iteriodev_cardash",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "title": "Car Data",
   "description": "Показує оберти, наддув, температури, витрати на поїздки та показники КПП.",
   "mguHmi": [

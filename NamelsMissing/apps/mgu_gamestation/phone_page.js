@@ -29,12 +29,12 @@ const HTML = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#07090d">
 <title>GameStation Controller</title>
-<style>
+<style>@font-face{font-family:Manrope;src:url(data:font/ttf;base64,${require("./phone_manrope")}) format("truetype");font-weight:200 800;font-display:swap}
 :root{color-scheme:dark;--bg:#07090d;--panel:#11151c;--edge:#262d38;--text:#eef3fa;--dim:#8d99aa;--p:#5ab8ff;--ok:#6fe0a6;--warn:#ffc261;--bad:#ff6b6b;--key:#1a212c;--keyd:#2c3a4f}
 body.p2{--p:#ff6f9a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--edge)}
 .badge{font-weight:800;letter-spacing:.08em;background:var(--p);color:#05070a;border-radius:8px;padding:3px 9px;font-size:13px}
 #now{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--dim);font-size:13px}

@@ -2,7 +2,7 @@
   "id": "cluster_themes",
   "title": "Теми приладів",
   "description": "Змінює вигляд панелі приладів і підбирає тему для режиму руху. Потрібен cluster-render.",
-  "version": "0.19.12",
+  "version": "0.19.13",
   "vendor": "custom",
   "loggingId": "OAC1",
   "autostart": true,

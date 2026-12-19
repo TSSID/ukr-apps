@@ -43,7 +43,7 @@ function ownAddress() {
     return found.find((ip) => ip.indexOf('172.16.222.') === 0) || found[0] || FALLBACK_HOST;
 }
 const HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
-    'Content-Security-Policy': "default-src 'self' 'unsafe-inline' blob:; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'" };
+    'Content-Security-Policy': "default-src 'self' 'unsafe-inline' blob:; img-src 'self' data:; font-src 'self' data:; object-src 'none'; frame-ancestors 'none'" };
 function reply(res, status, body, type) {
     res.writeHead(status, Object.assign({ 'Content-Type': type || 'text/plain; charset=utf-8' }, HEADERS));
     res.end(body);

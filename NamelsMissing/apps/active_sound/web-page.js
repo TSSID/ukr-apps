@@ -44,7 +44,7 @@ registerProcessor('active-sound', ActiveSoundProcessor);
 `;
 
 const CSS = `
-*{box-sizing:border-box}html,body{margin:0;background:#05070b;color:#eef2f8;font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}html,body{margin:0;background:#05070b;color:#eef2f8;font:16px/1.35 Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
 header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px}
 h1{font-size:15px;letter-spacing:3px;margin:0;font-weight:800}
@@ -78,7 +78,7 @@ input[type=range]{width:100%;accent-color:#e1001a;height:34px}
 function page(cfg) {
     return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#05070b"><title>Active Sound</title><style>${CSS}</style></head><body><main>
+<meta name="theme-color" content="#05070b"><title>Active Sound</title><style>@font-face{font-family:Manrope;src:url(data:font/ttf;base64,${require("./phone_manrope")}) format("truetype");font-weight:200 800;font-display:swap}${CSS}</style></head><body><main>
 <header><h1><b style="background:#81c4ff"></b><b style="background:#16588e"></b><b style="background:#e7222e"></b> ЗВУК ДВИГУНА</h1><span id="chip" class="chip">-</span></header>
 <div class="card"><canvas id="tach" width="1040" height="520"></canvas></div>
 <div class="card">
@@ -359,13 +359,13 @@ function tach() {
     g.strokeStyle = st.rpm >= p.redline * 0.97 ? '#ff2b3a' : '#e8eef7';
     if (st.rpm > 0) { g.beginPath(); g.arc(cx, cy, r, a0, a0 + (a1 - a0) * frac(st.rpm)); g.stroke(); }
     g.fillStyle = on ? '#ffffff' : '#7d889a'; g.textAlign = 'center';
-    g.font = '800 120px -apple-system,Segoe UI,Roboto,sans-serif'; g.fillText(Math.round(st.rpm / 10) * 10, cx, cy - 92);
-    g.font = '700 30px -apple-system,Segoe UI,Roboto,sans-serif'; g.fillStyle = '#8b97aa';
+    g.font = '800 120px Manrope,-apple-system,Segoe UI,Roboto,sans-serif'; g.fillText(Math.round(st.rpm / 10) * 10, cx, cy - 92);
+    g.font = '700 30px Manrope,-apple-system,Segoe UI,Roboto,sans-serif'; g.fillStyle = '#8b97aa';
     g.fillText(MODE === 'demo' && st.kmh !== undefined ? (p.kind === 'tonal' ? '' : 'ПЕРЕДАЧА ' + st.gear + '  -  ') + Math.round(st.kmh) + ' КМ/ГОД  -  ' + p.short
         : 'ОБ/ХВ  -  ' + labelUA(p.name).toUpperCase(), cx, cy - 40);
     g.fillStyle = '#1b2431'; g.fillRect(cx - 200, cy - 14, 400, 12);
     g.fillStyle = '#e1001a'; g.fillRect(cx - 200, cy - 14, 400 * Math.max(0, Math.min(1, st.load)), 12);
-    g.font = '700 22px -apple-system,Segoe UI,Roboto,sans-serif'; g.fillStyle = '#8b97aa'; g.fillText('НАВАНТАЖЕННЯ', cx, cy + 24);
+    g.font = '700 22px Manrope,-apple-system,Segoe UI,Roboto,sans-serif'; g.fillStyle = '#8b97aa'; g.fillText('НАВАНТАЖЕННЯ', cx, cy + 24);
 }
 
 $('audio').onclick = startAudio;
