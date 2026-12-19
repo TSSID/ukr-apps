@@ -10,7 +10,7 @@ const Release=require('./release-status');
 const Timing=require('./timing');
 const {LeverTrigger,LeverObservation}=require('./lever-trigger');
 const ua=require('./uk');
-const VERSION='0.1.2';
+const VERSION='0.1.3';
 mgu.run({async start(ctx){
  const {ui,settings,log}=ctx, capture=new Capture(),reader=new Reader(ctx.signals,log);
  const monitor=new Monitor(Date.now,ctx.app&&ctx.app.startReason);
@@ -49,6 +49,7 @@ mgu.run({async start(ctx){
  const leverSignal=()=>leverObservation.snapshot(Date.now(),lightProviderAvailable());
  const serviceVisible=()=>ui.isVisible('DIAGNOSTICS')||ui.isVisible('ADVANCED')||ui.isVisible('LOGS');
  const output=(id,s)=>ui.text(id,ua(s));
+ let firstCommandMs=null;
  const update=()=>{
    const locked=isLocked();
    const lockStatus=autoRecoveryAttempted?"Locked - use Restore normal lights":"Locked - waiting for automatic recovery";
@@ -56,6 +57,7 @@ mgu.run({async start(ctx){
      let cfgText;try{const cfg=getConfig();cfgText=cfg.label+' | '+cfg.intervalMs+' ms | '+(cfg.cycleCount===null?cfg.durationMs/1000+' s':'1 цикл')+(settings.get('fastTest')===true?' | Fast':'')}catch(e){cfgText=String(e.message||e)}
      output('FLASH_CONFIG',cfgText);
      let status=flash.running?(flash.config&&flash.config.cycleCount?'Cycles '+Math.floor(flash.stepsCompleted/flash.config.steps.length)+'/'+flash.config.cycleCount:'Working...'):locked?lockStatus:lastError?'Error - '+lastError:settings.get('manualFlash')!==true?'Flash control disabled':!reader.diag.available?'Waiting for connection':flash.status.startsWith('Time limit')?flash.status.split('; verify')[0]:flash.status.startsWith('Pattern finished')?(flash.config&&flash.config.cycleCount?'Finished - '+flash.config.cycleCount+' cycles':'Finished'):flash.status.startsWith('Recovery acknowledged')?'Lights released':'Ready';
+     if(firstCommandMs!==null&&!flash.running&&!locked&&!lastError&&flash.status.startsWith('Pattern finished'))status='До команди FLM · '+firstCommandMs+' мс';
      if(flashExportError)status+=' | Report save failed';
      output('FLASH_STATUS',!flash.running&&!locked&&!lastError&&guard.reason()||status);
    }
@@ -108,9 +110,17 @@ mgu.run({async start(ctx){
  const leverScreenOk=()=>!serviceVisible()&&leverForeground();
  const leverEnabled=()=>settings.get('leverTrigger')===true&&leverScreenOk()&&lightProviderAvailable()&&lever.rangeValid;
  const leverAllowed=()=>!guard.reason()&&fastIntervalAllowed()&&!closing&&settings.get('manualFlash')===true&&leverEnabled()&&!pending&&!capture.active&&!flash.running&&!isLocked();
- const feedLever=()=>{const fired=lever.update(lastCombined,lastLightAt,leverAllowed());if(fired)startFlash('lever').catch(e=>{lastError=String(e.message||e);log.warn(lastError);update()});persistBackground();};
- async function startFlash(source){
+ const feedLever=()=>{
+   const before=lever.state;
+   const fired=lever.update(lastCombined,lastLightAt,leverAllowed());
+   if(before!=='on'&&lever.state==='on')flash.preparePull(lever.onSince,leverAllowed);
+   if(lever.state!=='on'&&!fired)flash.preRead=null;
+   if(fired)startFlash('lever',lever.onSince,lever.releasedAt).catch(e=>{lastError=String(e.message||e);log.warn(lastError);update()});
+   persistBackground();
+ };
+ async function startFlash(source,pullStamp,releasedAt){
    if(pending||capture.active||flash.running){if(source==='lever')lever.runEnded();throw Error('Another operation in progress');}
+   firstCommandMs=null;
    lever.runStarted();
    const attempt={id:++flashAttempt,source,at:new Date().toISOString(),requested:null,outcome:'not started',error:null,lever:source==='lever'?{pulseMs:lever.lastPulseMs}:null};
    flashExport='';flashExportError='';lastError='';
@@ -129,7 +139,7 @@ mgu.run({async start(ctx){
      if(!fastIntervalAllowed())throw Error('Для інтервалів до 100 мс увімкніть ШІМ 0 і перевірте зв’язок');
      if(!runAllowed())throw Error('Дозвольте спалахи й дочекайтеся сигналу вимкненого дальнього світла');
      attempt.outcome='started';
-     task=flash.run({...cfg,fast:settings.get('fastTest')===true},runAllowed,update);
+     task=flash.run({...cfg,pullStamp,fast:settings.get('fastTest')===true},runAllowed,update);
      await task;
      attempt.outcome=flash.status.startsWith('Time limit')?'cycle time limit reached':'finished';
    }catch(e){attempt.error=String(e.message||e);lastError=attempt.error;attempt.outcome='failed or cancelled';log.warn(lastError)}
@@ -137,6 +147,10 @@ mgu.run({async start(ctx){
      attempt.endedAt=new Date().toISOString();
      // Only attach this run's trace when ManualFlash actually started a new run.
      attempt.newTrace=!!task&&flash.trace!==previousTrace;
+     if(attempt.newTrace&&Number.isFinite(releasedAt)){
+       const first=flash.trace.find(r=>r.tx.startsWith('3101'));
+       if(first)attempt.firstCommandMs=firstCommandMs=Math.max(0,Date.parse(first.at)-releasedAt);
+     }
      try{flashExport=saveFlashAttempt(attempt)}catch(e){flashExportError=String(e.message||e);log.warn('Flash autosave: '+flashExportError)}
      flashTask=null;pending=false;runSub100=false;runCycles=false;
      if(attempt.outcome==='finished' && !isLocked() && flashReady() && mainVisible())lever.rearmAfterRelease();
@@ -147,7 +161,7 @@ mgu.run({async start(ctx){
  handler('BTN_FLASH',()=>startFlash('button'));
  handler('BTN_FLASH_STOP',()=>{flash.cancel();update()});
  async function recoverLights(source){
-   if(pending||capture.active||flash.running)throw Error('Stop other operations and wait for cleanup');
+   if(flash.reading||pending||capture.active||flash.running)throw Error('Stop other operations and wait for cleanup');
    if(!isLocked()){lastError='';flash.status='Already unlocked; no recovery needed';update();return;}
    const automatic=source==='recovery-auto';
    const allowed=()=>recoveryReady()&&(automatic||ui.isVisible('MAIN'));
@@ -166,7 +180,7 @@ mgu.run({async start(ctx){
    }
  }
  handler('BTN_RECOVER',()=>recoverLights('recovery'));
- const openMenu=name=>{if(flash.running||pending)throw Error('Wait for the current operation to finish');lastError='';return ui.open(name)};
+ const openMenu=name=>{if(flash.reading||flash.running||pending)throw Error('Wait for the current operation to finish');lastError='';return ui.open(name)};
  handler('BTN_OPTIONS',()=>openMenu('OPTIONS'));
  handler('BTN_OPTIONS_BACK',()=>openMenu('MAIN'));
  handler('BTN_DIAG',()=>openMenu('DIAGNOSTICS'));

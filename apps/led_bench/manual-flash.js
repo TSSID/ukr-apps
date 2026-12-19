@@ -10,7 +10,23 @@ const ON=Object.freeze([0x01,0xA5,0x4B,8,60,1]),OFF_PWM0=Object.freeze([0x01,0xA
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 class ManualFlash {
  constructor(diag,log,sleep=wait,now=Date.now,journal=null){this.diag=diag;this.log=log;this.sleep=sleep;this.now=now;this.journal=journal;this.running=false;this.cancelled=false;this.trace=[];this.status='Idle';this.cleanupUnconfirmed=!!(journal&&journal.exists());this.config=null;this.stepsCompleted=0;this.elapsedMs=0;this.fast=null;}
- cancel(){this.cancelled=true;}
+ cancel(){this.cancelled=true;this.preRead=null;}
+ // Read only the first FLM identity during a single eligible pull.
+ // Never open a session or command a lamp before release.
+ preparePull(stamp,allowed){
+  if(this.reading||this.running||!this.diag.available||!allowed())return;
+  const m=units[0], data=[0xF1,0x50], match=replyTo(0x22,data);
+  const item={stamp,at:this.now(),diag:this.diag};
+  this.preRead=item;
+  item.done=this.reading=(async()=>{
+   try{
+    const u=await this.diag.physical(m.address,0x22,data,800,match,{maxRetries:0,callTimeoutMs:1000,hardTimeoutMs:1800,pendingTimeoutMs:1000});
+    if(u&&u[0]===0x62&&match(u)){item.index=hex(u.slice(3));item.rx=hex(u);}
+   }catch(_){ /* fall back to the ordinary identity read */ }
+   item.ms=this.now()-item.at;
+  })().finally(()=>{this.reading=null;});
+ }
+
  // Recovery only: never send routine START or PWM commands.
  async recover(allowed,changed=()=>{}){
   if(this.running)throw Error('Another operation in progress');
@@ -95,8 +111,18 @@ class ManualFlash {
   const delay=async(ms,limit=Infinity)=>{const until=Math.min(this.now()+ms,limit);while(this.now()<until){check();await this.sleep(Math.min(50,until-this.now()))}};
   const cleanup=async(m,sid,data)=>{try{await send(m,sid,data,true);return true}catch(e){this.cleanupUnconfirmed=true;this.log.warn(String(e));return false}};
   try{
+   const pre=this.preRead;
+   this.preRead=null;
+   if(this.reading)await this.reading;
+   check();
    for(const m of units){
-    const u=await send(m,0x22,[0xF1,0x50]);if(hex(u.slice(3))!==m.index)throw Error('Unsupported '+m.side+' FLM identity');
+    if(m===units[0] && pre && pre.rx && pre.stamp===requested.pullStamp &&
+       pre.diag===this.diag && this.now()>=pre.at && this.now()-pre.at<=2000){
+     this.trace.push({at:new Date(pre.at).toISOString(),side:m.side,tx:'22F150',rx:pre.rx,elapsedMs:null,requestMs:pre.ms,early:true});
+     if(pre.index!==m.index)throw Error('Unsupported '+m.side+' FLM identity');
+    }else{
+     const u=await send(m,0x22,[0xF1,0x50]);if(hex(u.slice(3))!==m.index)throw Error('Unsupported '+m.side+' FLM identity');
+    }
     const raw=await send(m,0x22,[0xD6,0xDB]);const channels=Feedback.decode(Array.from(raw).map(x=>x.toString(16).padStart(2,'0')).join(' '));
     if(!channels||channels[7].pwmPercent!==0||channels[7].currentMa!==0)throw Error(m.side+' high beam OFF not confirmed');
    }
