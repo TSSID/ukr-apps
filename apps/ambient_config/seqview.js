@@ -89,7 +89,7 @@ function drawSequencer(cv, t, s) {
     cv.text('Only for use on private property.', 1172, 404, 16, t.warn, { font: 'bold' });
     G.button(cv, t, 1172, 414, 186, 50, s.playing ? 'Stop' : 'Play', s.playing ? s.stop : s.play,
         { primary: true, color: s.playing ? t.crit : null, confirm: !s.playing, busy: !s.playing && !!s.blocked, key: 'seq-play' });
-    G.button(cv, t, 1370, 414, 186, 50, p.beatMs + ' ms', s.beatLen, { key: 'seq-beat' });
+    G.button(cv, t, 1370, 414, 186, 50, p.beatMs + (require('./kit/i18n').getLanguage() === 'uk' ? ' мс' : ' ms'), s.beatLen, { key: 'seq-beat' });
     const line = !s.playing && s.blocked ? s.blocked : s.note && /Sequence/.test(s.note) ? s.note : 'Parked only, 30 s at most a press.';
     cv.text(line, 1172, 494, 15, !s.playing && s.blocked ? t.crit : s.noteType === 'warn' ? t.warn : t.dim);
 }
@@ -107,7 +107,7 @@ function drawStealth(cv, t, s) {
     [
         ['What goes dark', 'The front headlights: low beam, daytime lights and side lights inside them.'],
         ['What stays on', 'Tail lights: the body controller\'s functions can only switch a lamp on, not off.'],
-        ['When it ends', 'Stop, after ' + s.minutes + ' min, or at once when the car moves or is locked and left.'],
+        ['When it ends', require('./kit/i18n').getLanguage() === 'uk' ? 'Вручну, через ' + s.minutes + ' хв, на початку руху або після замикання авто й виходу.' : 'Stop, after ' + s.minutes + ' min, or at once when the car moves or is locked and left.'],
         ['Afterwards', 'The channels are written back as they were and the headlights are the car\'s again.'],
     ].forEach((r, i) => {
         const y = 200 + i * 52;

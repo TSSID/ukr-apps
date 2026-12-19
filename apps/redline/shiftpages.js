@@ -189,6 +189,7 @@ function kickPage(cv, t, s) {
 }
 
 /* ---------- Cold vs hot ---------- */
+const bandLabel = b => uk() ? ({cold:'Холодна',cool:'Прохолодна',warm:'Прогріта',hot:'Гаряча'})[b] : b;
 const BAND_COL = { cold: '#3ac8ff', cool: '#7d8bff', warm: '#2fd27a', hot: '#ffa23a' };
 const BAND_TXT = { cold: 'under 40 °C', cool: '40 to 70 °C', warm: '70 to 90 °C', hot: 'over 90 °C' };
 
@@ -202,7 +203,7 @@ function coldPage(cv, t, s) {
     BANDS.forEach((b) => {
         const a = c.X(Math.max(tmin, b[1])), z = c.X(Math.min(tmax, b[2]));
         cv.fillRect(a, c.py, z - a, c.ph, withAlpha(BAND_COL[b[0]], 0.07));
-        cv.text(b[0], (a + z) / 2, c.py + 14, 13, withAlpha(BAND_COL[b[0]], 0.9), { align: 'center', font: 'bold', spacing: 0.3 });
+        cv.text(bandLabel(b[0]), (a + z) / 2, c.py + 14, 13, withAlpha(BAND_COL[b[0]], 0.9), { align: 'center', font: 'bold', spacing: 0.3 });
     });
     const bands = byBand(shifts, 'ms');
     bands.forEach((b) => { if (isNum(b.avgMs)) { const a = c.X(Math.max(tmin, b.lo)), z = c.X(Math.min(tmax, b.hi)); cv.fillRect(a + 4, Math.round(c.Y(b.avgMs)), z - a - 8, 3, BAND_COL[b.band]); } });
@@ -215,16 +216,19 @@ function coldPage(cv, t, s) {
     const cold = bands.find((b) => (b.band === 'cold' || b.band === 'cool') && isNum(b.avgMs));
     const say = warm && cold ? (BAND_TXT[cold.band] + ': upshifts take ' + Math.round((cold.avgMs / warm.avgMs - 1) * 100) + ' % longer than warm.')
         : isNum(s.gb) || shifts.length ? 'Needs shifts in more than one band to compare.' : 'The car has not sent a gearbox oil temperature.';
-    cv.text(say, 1064, 192, 17, t.text);
+    const delta = warm && cold ? Math.round((cold.avgMs / warm.avgMs - 1) * 100) : 0;
+    const summary = uk() && warm && cold ? (cold.band === 'cold' ? 'До 40 °C' : '40–70 °C') + ' проти 70–90 °C · час зміни ' + (delta > 0 ? '+' : '') + delta + ' %' : say;
+    cv.text(summary, 1064, 192, 16, t.text);
     const top = Math.max(300, Math.max.apply(null, bands.concat(kb).map((b) => b.avgMs || 0)));
     BANDS.forEach((b, i) => {
         const y = 230 + i * 66, u = bands[i], k = kb[i];
-        cv.text(b[0], 1064, y + 16, 15, BAND_COL[b[0]], { font: 'bold', spacing: 0.3 });
+        cv.text(bandLabel(b[0]), 1064, y + 16, 15, BAND_COL[b[0]], { font: 'bold', spacing: 0.3 });
         cv.text(BAND_TXT[b[0]], 1064, y + 36, 13, t.dim);
         [[u, 'up', BAND_COL[b[0]], 0], [k, 'kickdown', withAlpha(BAND_COL[b[0]], 0.5), 22]].forEach(([v, l, col, dy]) => {
-            const w = isNum(v.avgMs) ? Math.max(6, 250 * v.avgMs / top) : 0;
+            const w = isNum(v.avgMs) ? Math.max(6, 196 * v.avgMs / top) : 0;
             if (w) cv.roundRect(1180, y + 4 + dy, w, 16, 4, col);
-            cv.text(isNum(v.avgMs) ? ms10(v.avgMs) + ' ms ' + l + ' (' + v.n + ')' : l + ': none', 1180 + w + 8, y + 17 + dy, 14, isNum(v.avgMs) ? t.text : t.dim);
+            const name = l === 'up' ? 'вгору' : 'кікдаун';
+            cv.text(uk() ? (isNum(v.avgMs) ? ms10(v.avgMs) + ' мс · ' + name + ' (' + v.n + ')' : name + ' — немає') : isNum(v.avgMs) ? ms10(v.avgMs) + ' ms ' + l + ' (' + v.n + ')' : l + ': none', 1180 + w + 8, y + 17 + dy, 14, isNum(v.avgMs) ? t.text : t.dim);
         });
     });
 }

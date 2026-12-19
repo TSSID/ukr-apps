@@ -35,6 +35,7 @@ const Presets = require('./presets');
 const { drawSequencer, drawStealth } = require('./seqview');
 const { Lever, beamOf, pullsOf, holdOf, HOLDS } = require('./lever');
 const Parked = require('./kit/parked');
+const ukUI = () => require('./kit/i18n').getLanguage() === 'uk';
 const { t: translate } = require('./kit/i18n');
 const { legendMark } = require('./cabin');
 const { drawCarView, MAX_PITCH, MAX_ROLL } = require('./carview');
@@ -401,7 +402,7 @@ mgu.run({
                 : lights.state === 'none' ? 'The car\'s lights did not answer'
                     : lights.state === 'car' ? 'Original colour (as set in BMW\'s menu)'
                         : lights.blind ? 'On in the car: one colour on all lights' : 'On in the car: ' + n + ' lights';
-            cv.text(s, x, y, 20, lights.state === 'none' ? t.warn : t.dim);
+            cv.text(ukUI() && s.startsWith('On in the car: ' + n) ? 'Активні лампи — ' + n : s, x, y, 20, lights.state === 'none' ? t.warn : t.dim);
             if (lights.error && lights.state !== 'none') cv.text(lights.error, x, y + 26, 18, t.warn);
         }
         // the car picture: the lights as the car shows them (the car's own colour: grey)
@@ -486,7 +487,7 @@ mgu.run({
                 cv.text(d, 284, y + 32, 20, on ? t.text : t.dim);
             });
             cv.text('Speed', 44, 470, 20, t.dim);
-            G.segment(cv, t, 120, 440, 436, 48, [[1, 'Slow'], [2, 'Normal'], [3, 'Fast']]
+            G.segment(cv, t, 170, 440, 436, 48, [[1, 'Slow'], [2, 'Normal'], [3, 'Fast']]
                 .map(([v, n]) => ({ label: n, run: () => { setLook({ speed: v }); return redraw(); }, on: (l.speed || 2) === v, key: 'sp-' + v })));
 
             G.panel(cv, t, 678, 44, 898, 468, editing ? MODE_NAMES[editing] + ' will look' : 'In the car');
@@ -508,7 +509,7 @@ mgu.run({
                 n = short || n;
                 G.button(cv, t, bx, by, bw, bh, n, () => { settings.set(k, settings.get(k) !== true); return redraw(); }, { primary: settings.get(k) === true, key: 'tog-' + k });
             });
-            if (!others.comfort && lights.state === 'ours' && S.moves(lights.scene)) cv.text(lights.rate.toFixed(0) + ' writes a second, ' + lights.fps.toFixed(1) + ' frames a second', x, 390, 18, t.dim);
+            if (!others.comfort && lights.state === 'ours' && S.moves(lights.scene)) cv.text(ukUI() ? lights.rate.toFixed(0) + ' записів/с · ' + lights.fps.toFixed(1) + ' кадрів/с' : lights.rate.toFixed(0) + ' writes a second, ' + lights.fps.toFixed(1) + ' frames a second', x, 390, 18, t.dim);
         }
 
         function drawModes(cv, t) {
@@ -535,8 +536,8 @@ mgu.run({
                 G.button(cv, t, 1292, y + 1, 250, 48, 'Original colour', () => { control.setModeLook(m, orig ? null : 'original'); return redraw(); },
                     { primary: orig, key: m + '-orig' });
             });
-            const subRows = rows.filter((m) => m === 'sportPlus' || m === 'sportInd').map((m) => MODE_NAMES[m]).join(' and ');
-            cv.text('Nothing chosen: the Colour tab\'s colour' + (subRows ? ' (' + subRows + ': Sport\'s)' : '') + '. Tap Original colour again to undo it.', 60, step < 72 ? 422 : 412, 18, t.dim);
+            const subRows = rows.filter((m) => m === 'sportPlus' || m === 'sportInd').map((m) => MODE_NAMES[m]).join(ukUI() ? ' і ' : ' and ');
+            cv.text(ukUI() ? 'Типово діє колір із вкладки «Колір». Щоб скасувати вибір, знову натисніть «Штатний колір».' + (subRows ? ' Для ' + subRows + ' діє колір Sport.' : '') : 'Nothing chosen: the Colour tab\'s colour' + (subRows ? ' (' + subRows + ': Sport\'s)' : '') + '. Tap Original colour again to undo it.', 60, step < 72 ? 422 : 412, 18, t.dim);
             const tog = (key, label, x) => x + 16 + G.button(cv, t, x, 440, 0, 48, label, () => { settings.set(key, !settings.get(key)); return redraw(); },
                 { primary: ON_BY_DEFAULT.indexOf(key) >= 0 ? settings.get(key) !== false : !!settings.get(key), key: 'tog-' + key });
             let x = 60;
@@ -662,11 +663,11 @@ mgu.run({
             // and how long the stalk held stops it (#317): 2 s, or 0.5 / 1 s (tap to change)
             const holdMs = holdOf(settings.get('strobeLeverHold')), holdS = holdMs / 1000 + ' s';
             cv.text('Lever: start / stop', 520, 346, 18, t.dim);
-            G.button(cv, t, 520, 356, 106, 42, pulls + ' flashes', () => { settings.set('strobeLeverPulls', String(pulls >= 5 ? 2 : pulls + 1)); return redraw(); },
+            G.button(cv, t, 520, 356, 106, 42, ukUI() ? '× ' + pulls : pulls + ' flashes', () => { settings.set('strobeLeverPulls', String(pulls >= 5 ? 2 : pulls + 1)); return redraw(); },
                 { key: 'strobe-pulls', busy: !lever });
-            G.button(cv, t, 634, 356, 106, 42, 'Hold ' + holdS, () => { settings.set('strobeLeverHold', String(HOLDS[(HOLDS.indexOf(holdMs) + 1) % HOLDS.length])); return redraw(); },
+            G.button(cv, t, 634, 356, 106, 42, ukUI() ? holdMs / 1000 + ' с' : 'Hold ' + holdS, () => { settings.set('strobeLeverHold', String(HOLDS[(HOLDS.indexOf(holdMs) + 1) % HOLDS.length])); return redraw(); },
                 { key: 'strobe-hold', busy: !lever });
-            cv.text('Lever start: flash the high beam ' + pulls + ' times quickly while parked to start it. Hold the stalk on ' + holdS + ' to stop it.', 44, 502, 16, t.dim);
+            cv.text(ukUI() ? 'На стоянці блимніть дальнім ' + pulls + (pulls === 5 ? ' разів.' : ' рази.') + ' Зупинка — утримуйте ' + holdMs / 1000 + ' с.' : 'Lever start: flash the high beam ' + pulls + ' times quickly while parked to start it. Hold the stalk on ' + holdS + ' to stop it.', 44, 502, 16, t.dim);
             const on = strobe && strobe.running === 'strobe';
             G.button(cv, t, 520, 428, 220, 48, on ? 'Stop' : 'Start strobe', () => {
                 if (on) strobe.stop(); else strobe.start(strobeOptions(settings, strobe)).catch((e) => log.warn('strobe: ' + e));
