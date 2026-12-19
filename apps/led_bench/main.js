@@ -10,7 +10,7 @@ const Release=require('./release-status');
 const Timing=require('./timing');
 const {LeverTrigger,LeverObservation}=require('./lever-trigger');
 const ua=require('./uk');
-const VERSION='0.1.1';
+const VERSION='0.1.2';
 mgu.run({async start(ctx){
  const {ui,settings,log}=ctx, capture=new Capture(),reader=new Reader(ctx.signals,log);
  const monitor=new Monitor(Date.now,ctx.app&&ctx.app.startReason);
@@ -125,7 +125,7 @@ mgu.run({async start(ctx){
      attempt.background=source==='lever'&&!leverForeground();
      const runAllowed=source==='lever'?()=>leverEnabled()&&flashReady():flashAllowed;
      runScreenAllowed=source==='lever'?leverScreenOk:mainVisible;
-     if(guard.reason())throw Error(ua(guard.reason()));
+     if(guard.reason()){attempt.error=guard.reason();attempt.outcome='blocked';return;}
      if(!fastIntervalAllowed())throw Error('Для інтервалів до 100 мс увімкніть ШІМ 0 і перевірте зв’язок');
      if(!runAllowed())throw Error('Дозвольте спалахи й дочекайтеся сигналу вимкненого дальнього світла');
      attempt.outcome='started';
