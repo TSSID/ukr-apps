@@ -1,6 +1,6 @@
 {
   "id": "iteriodev_draggy",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "title": "Drag Timer",
   "description": "Вимірює час розгону на відрізках і порівнює результати з найкращими заїздами.",
   "mguHmi": [

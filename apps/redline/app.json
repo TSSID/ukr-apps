@@ -12,7 +12,7 @@
       "description": "Тахометр, індикатори перемикання та проекція на лобовому склі."
     }
   },
-  "version": "2.1.36",
+  "version": "2.1.37",
   "vendor": "custom",
   "autostart": true,
   "loggingId": "OA97",

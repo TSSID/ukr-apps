@@ -1,6 +1,6 @@
 {
   "id": "iteriodev_tailscale",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "title": "Tailscale",
   "description": "Підключає головний пристрій до приватної мережі Tailscale через QR-код.",
   "mguHmi": [

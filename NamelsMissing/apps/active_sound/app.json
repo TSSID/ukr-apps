@@ -2,7 +2,7 @@
   "id": "active_sound",
   "title": "Звук двигуна",
   "description": "Відтворює в салоні звук двигуна відповідно до обертів і навантаження.",
-  "version": "0.6.7",
+  "version": "0.6.8",
   "vendor": "NamelsMissing",
   "loggingId": "OASD",
   "iconGlyph": "ASD",

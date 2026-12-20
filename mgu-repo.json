@@ -222,10 +222,11 @@
       "path": "maps/robertn_waze_cluster",
       "build": "unit",
       "mguHmi": [
-        "ID7"
+        "ID7",
+        "ID8"
       ],
       "requires": {
-        "waze-on-cluster": "0.15.0"
+        "waze-on-cluster": "0.18.2"
       },
       "title": "Waze Кластер",
       "description": "Показує карту з CarPlay або Android Auto на панелі приладів."

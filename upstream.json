@@ -4,7 +4,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_ambient",
     "original": "1.4.5",
-    "ukrApps": "1.4.8",
+    "ukrApps": "1.4.9",
     "systems": [
       "ID7",
       "ID8"
@@ -15,7 +15,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_cardash",
     "original": "1.5.1",
-    "ukrApps": "1.5.3",
+    "ukrApps": "1.5.4",
     "systems": [
       "ID8"
     ]
@@ -25,7 +25,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_draggy",
     "original": "1.2.2",
-    "ukrApps": "1.2.4",
+    "ukrApps": "1.2.5",
     "systems": [
       "ID8"
     ]
@@ -35,7 +35,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_dtcscan",
     "original": "1.2.2",
-    "ukrApps": "1.2.4",
+    "ukrApps": "1.2.5",
     "systems": [
       "ID8"
     ]
@@ -45,7 +45,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_dynomode",
     "original": "1.2.2",
-    "ukrApps": "1.2.3",
+    "ukrApps": "1.2.4",
     "systems": [
       "ID8"
     ]
@@ -55,7 +55,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_edrive",
     "original": "1.1.2",
-    "ukrApps": "1.1.4",
+    "ukrApps": "1.1.5",
     "systems": [
       "ID8"
     ]
@@ -65,7 +65,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_liveadjust",
     "original": "1.2.2",
-    "ukrApps": "1.2.4",
+    "ukrApps": "1.2.5",
     "systems": [
       "ID8"
     ]
@@ -75,7 +75,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_overlays",
     "original": "1.5.2",
-    "ukrApps": "1.5.4",
+    "ukrApps": "1.5.5",
     "systems": [
       "ID8"
     ]
@@ -85,7 +85,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_seats",
     "original": "1.6.6",
-    "ukrApps": "1.6.9",
+    "ukrApps": "1.6.10",
     "systems": [
       "ID7",
       "ID8"
@@ -96,7 +96,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_service",
     "original": "1.0.2",
-    "ukrApps": "1.0.4",
+    "ukrApps": "1.0.5",
     "systems": [
       "ID8"
     ]
@@ -106,7 +106,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_sysmonitor",
     "original": "1.0.1",
-    "ukrApps": "1.0.3",
+    "ukrApps": "1.0.4",
     "systems": [
       "ID8"
     ]
@@ -116,7 +116,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_tailscale",
     "original": "1.2.2",
-    "ukrApps": "1.2.5",
+    "ukrApps": "1.2.6",
     "systems": [
       "ID7",
       "ID8"
@@ -127,7 +127,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_turnview",
     "original": "1.7.3",
-    "ukrApps": "1.7.6",
+    "ukrApps": "1.7.7",
     "systems": [
       "ID7",
       "ID8"
@@ -138,7 +138,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/oap-driverecorder-next",
     "original": "2.5.4",
-    "ukrApps": "2.5.7",
+    "ukrApps": "2.5.8",
     "systems": [
       "ID7",
       "ID8"
@@ -149,7 +149,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/ambient_config",
     "original": "2.8.24",
-    "ukrApps": "2.8.27",
+    "ukrApps": "2.8.28",
     "systems": [
       "ID7",
       "ID8"
@@ -160,7 +160,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/brake_test",
     "original": "1.5.34",
-    "ukrApps": "1.5.35",
+    "ukrApps": "1.5.36",
     "systems": [
       "ID7",
       "ID8"
@@ -171,7 +171,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/car_vitals",
     "original": "2.28.16",
-    "ukrApps": "2.28.17",
+    "ukrApps": "2.28.18",
     "systems": [
       "ID7",
       "ID8"
@@ -182,7 +182,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/doom",
     "original": "1.7.33",
-    "ukrApps": "1.7.34",
+    "ukrApps": "1.7.35",
     "systems": [
       "ID7",
       "ID8"
@@ -193,7 +193,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/draggy",
     "original": "2.7.15",
-    "ukrApps": "2.7.17",
+    "ukrApps": "2.7.18",
     "systems": [
       "ID7",
       "ID8"
@@ -204,7 +204,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/dtc_scanner",
     "original": "2.15.10",
-    "ukrApps": "2.15.12",
+    "ukrApps": "2.15.13",
     "systems": [
       "ID7",
       "ID8"
@@ -215,7 +215,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/dyno",
     "original": "1.7.0",
-    "ukrApps": "1.7.1",
+    "ukrApps": "1.7.2",
     "systems": [
       "ID7",
       "ID8"
@@ -226,7 +226,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/edrive",
     "original": "2.11.24",
-    "ukrApps": "2.11.25",
+    "ukrApps": "2.11.26",
     "systems": [
       "ID7",
       "ID8"
@@ -237,7 +237,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/gforce",
     "original": "1.7.8",
-    "ukrApps": "1.7.9",
+    "ukrApps": "1.7.10",
     "systems": [
       "ID7",
       "ID8"
@@ -248,7 +248,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/live_adjustments",
     "original": "0.9.27",
-    "ukrApps": "0.9.31",
+    "ukrApps": "0.9.32",
     "systems": [
       "ID7",
       "ID8"
@@ -259,7 +259,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/live_data",
     "original": "1.2.20",
-    "ukrApps": "1.2.21",
+    "ukrApps": "1.2.22",
     "systems": [
       "ID7",
       "ID8"
@@ -270,7 +270,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/redline",
     "original": "2.1.34",
-    "ukrApps": "2.1.36",
+    "ukrApps": "2.1.37",
     "systems": [
       "ID7",
       "ID8"
@@ -281,7 +281,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/service",
     "original": "1.7.11",
-    "ukrApps": "1.7.13",
+    "ukrApps": "1.7.14",
     "systems": [
       "ID7",
       "ID8"
@@ -292,7 +292,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/warmup",
     "original": "1.12.13",
-    "ukrApps": "1.12.15",
+    "ukrApps": "1.12.16",
     "systems": [
       "ID7",
       "ID8"
@@ -303,7 +303,7 @@
     "revision": "66dc2c7760854c1abd5b37b4bb08a185a5013789",
     "path": "apps/zf8hp",
     "original": "1.5.21",
-    "ukrApps": "1.5.23",
+    "ukrApps": "1.5.24",
     "systems": [
       "ID7",
       "ID8"
@@ -314,7 +314,7 @@
     "revision": "bfecc14c23053159a461fe39f8977fa9686d66bf",
     "path": "apps/cluster_themes",
     "original": "0.19.11",
-    "ukrApps": "0.19.15",
+    "ukrApps": "0.19.16",
     "systems": [
       "ID7"
     ]
@@ -324,7 +324,7 @@
     "revision": "bfecc14c23053159a461fe39f8977fa9686d66bf",
     "path": "apps/idrive_hud_widgets",
     "original": "0.15.10",
-    "ukrApps": "0.15.12",
+    "ukrApps": "0.15.13",
     "systems": [
       "ID7"
     ]
@@ -334,7 +334,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/active_sound",
     "original": "0.6.5",
-    "ukrApps": "0.6.7",
+    "ukrApps": "0.6.8",
     "systems": [
       "ID7"
     ]
@@ -344,7 +344,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/cluster_lyrics",
     "original": "0.1.6",
-    "ukrApps": "0.1.8",
+    "ukrApps": "0.1.9",
     "systems": [
       "ID7"
     ]
@@ -354,7 +354,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/custom_cluster",
     "original": "0.8.1",
-    "ukrApps": "0.8.3",
+    "ukrApps": "0.8.4",
     "systems": [
       "ID7"
     ]
@@ -364,7 +364,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/dpf_monitor",
     "original": "0.2.8",
-    "ukrApps": "0.2.10",
+    "ukrApps": "0.2.11",
     "systems": [
       "ID7"
     ]
@@ -374,7 +374,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/eco_coach",
     "original": "0.2.0",
-    "ukrApps": "0.2.2",
+    "ukrApps": "0.2.3",
     "systems": [
       "ID7"
     ]
@@ -384,7 +384,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/equalizer",
     "original": "0.5.0",
-    "ukrApps": "0.5.2",
+    "ukrApps": "0.5.3",
     "systems": [
       "ID7"
     ]
@@ -394,7 +394,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/g21_ambient",
     "original": "0.4.8",
-    "ukrApps": "0.4.10",
+    "ukrApps": "0.4.11",
     "systems": [
       "ID7"
     ]
@@ -404,7 +404,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/g21_wheelheat",
     "original": "0.6.3",
-    "ukrApps": "0.6.5",
+    "ukrApps": "0.6.6",
     "systems": [
       "ID7"
     ]
@@ -414,7 +414,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/gif_home",
     "original": "0.4.1",
-    "ukrApps": "0.4.3",
+    "ukrApps": "0.4.4",
     "systems": [
       "ID7"
     ]
@@ -424,7 +424,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/mgu_gamestation",
     "original": "0.18.0",
-    "ukrApps": "0.18.2",
+    "ukrApps": "0.18.3",
     "systems": [
       "ID7"
     ]
@@ -434,7 +434,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/mgu_phone_terminal",
     "original": "0.1.8",
-    "ukrApps": "0.1.10",
+    "ukrApps": "0.1.11",
     "systems": [
       "ID7"
     ]
@@ -444,7 +444,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/mgu_video_hub",
     "original": "0.4.9",
-    "ukrApps": "0.4.11",
+    "ukrApps": "0.4.12",
     "systems": [
       "ID7"
     ]
@@ -454,7 +454,7 @@
     "revision": "190168b5c6b6d1ef4c8ed7d566c3fda9abc0fe01",
     "path": "apps/m_copilot",
     "original": "2.0.0",
-    "ukrApps": "2.0.2",
+    "ukrApps": "2.0.3",
     "systems": [
       "ID7"
     ]
@@ -464,7 +464,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/light_show",
     "original": "0.4.10",
-    "ukrApps": "0.4.11",
+    "ukrApps": "0.4.12",
     "systems": [
       "ID7"
     ],
@@ -475,10 +475,21 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/light_flasher",
     "original": "0.1.27",
-    "ukrApps": "0.1.28",
+    "ukrApps": "0.1.29",
     "systems": [
       "ID7"
     ],
     "comparison": "version only"
+  },
+  "robertn_waze_cluster": {
+    "repository": "robertnisipeanu/idrive-apps",
+    "revision": "fa26e46f5f199f9c83f9efb808a4ab240b8f3535",
+    "path": "apps/robertn_waze_cluster",
+    "original": "0.10.1",
+    "ukrApps": "0.10.2",
+    "systems": [
+      "ID7",
+      "ID8"
+    ]
   }
 }

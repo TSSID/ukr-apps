@@ -405,9 +405,7 @@ mgu.run({
         const stepHue = (d) => { const c = partColour(look()); return setRgb(S.hsv(S.stepHue(S.hueOf(c.rgb), d), 1, 1)); };
 
         // another ambient app's service writing the same lights: says so in place of the status, wrapped to width w
-        const COMFORT_WARNING = 'IterioDev\'s Comfort tool has its ambient colour on and changes the same lights, so Ambient config ' +
-            'has stopped changing them. Turn its colour and its drive-mode colours off in IterioDev\'s Ambient Light app (the seats ' +
-            'keep working), or uninstall Comfort in the Store (Installed, Head-unit tools, Comfort).';
+        const COMFORT_WARNING = 'Служба Comfort керує тим самим підсвічуванням. Щоб відновити керування тут, вимкніть колір і кольори режимів руху в налаштуваннях підсвічування Comfort. Сидіння працюватимуть і далі.';
         // in red, so it is seen: nothing on these tabs reaches the lights while Comfort runs
         function warnOthers(cv, t, x, y, w) {
             const head = cv.textWidth(translate('Another ambient app is running'), 22, { font: 'bold', literal: true }) <= w

@@ -887,7 +887,6 @@ mgu.run({
                 const cy2 = qy + ts + 14 + 3.4 * ds * 1.4;
                 cv.text('Pairing code', tx, cy2, ds, t.dim);
                 cv.text(cloudPair.getShortCode(), tx, cy2 + codeSz + 4, codeSz, acc, { font: 'bold', literal: true });
-                cv.text(fitText(cv, 'hexlay.github.io/.../copilot.html', tw, Math.max(13, ds - 1), { literal: true }), tx, cy2 + codeSz + 26, Math.max(13, ds - 1), t.dim, { literal: true });
             }
 
             // right: what is set from the phone (the only place it can be changed)

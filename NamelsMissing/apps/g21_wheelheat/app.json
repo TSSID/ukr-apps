@@ -2,7 +2,7 @@
   "id": "g21_wheelheat",
   "title": "Обігрів",
   "description": "Вмикає обігрів керма, сидінь і скла за температурою та таймером.",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "mguAppStartType": "autostart",
   "vendor": "G21 Offline Lab",
   "loggingId": "OAB2",

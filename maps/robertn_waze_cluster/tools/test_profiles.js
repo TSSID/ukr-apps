@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Robert Nisipeanu
 'use strict';
+// Exercise the original multilingual behavior in this suite.
+process.env.UKRAPPS_FOLLOW_HMI = '1';
 /**
  * profile_sync against the fake patch daemon (which keeps the map settings
  * per driver profile as patchd does) and the fake render: a read's profile

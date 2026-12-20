@@ -2,7 +2,7 @@
   "id": "mgu_gamestation",
   "title": "Ігрова станція",
   "description": "Запускає ретроігри з керуванням через iDrive або телефон.",
-  "version": "0.18.2",
+  "version": "0.18.3",
   "vendor": "G21 Offline Lab",
   "loggingId": "OAG1",
   "iconGlyph": "GAME",

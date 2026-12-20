@@ -2,7 +2,7 @@
   "id": "dpf_monitor",
   "title": "Сажовий фільтр",
   "description": "Показує масу сажі, перепад тиску та історію регенерації фільтра DPF.",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "vendor": "custom",
   "loggingId": "OA9D",
   "iconGlyph": "DPF",

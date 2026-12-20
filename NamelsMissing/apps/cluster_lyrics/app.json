@@ -2,7 +2,7 @@
   "id": "cluster_lyrics",
   "title": "Тексти пісень",
   "description": "Показує текст пісні на панелі приладів, зокрема поверх карти Waze.",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "mguInternet": true,
   "vendor": "custom",
   "loggingId": "OCL1",

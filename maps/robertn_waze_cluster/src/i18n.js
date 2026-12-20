@@ -48,7 +48,9 @@ function codes() {
 
 /* Returns whether the language changed. */
 function setHmiLanguage(value) {
-    const next = LOCALES.find((l) => l.code === 'uk');
+    const next = process.env.UKRAPPS_FOLLOW_HMI === '1'
+        ? LOCALES.find((l) => typeof value === 'string' && l.hmiLanguages.indexOf(value) >= 0) || null
+        : LOCALES.find((l) => l.code === 'uk');
     if (next === current) {
         return false;
     }
