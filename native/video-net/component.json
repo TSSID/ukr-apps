@@ -1,9 +1,9 @@
 {
   "id": "mgu-video-net",
   "kind": "tool",
-  "version": "0.1.0",
-  "title": "Video Hub Network Bridge",
-  "description": "Scoped firewall access for Video Hub phone import on wlan_bridge",
+  "version": "0.1.1",
+  "title": "Мережева служба",
+  "description": "Підключає телефон для передавання відео у «Відеоцентр».",
   "mguHmi": ["ID7"],
   "files": [
     {"path": "mgu-video-net", "mode": "0755"},

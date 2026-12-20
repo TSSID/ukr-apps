@@ -190,18 +190,18 @@
     {
       "id": "mgu-video-ffmpeg",
       "title": "Відеодекодер FFmpeg",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "path": "native/video-ffmpeg",
       "mguHmi": [
         "ID7"
       ],
       "uninstallable": true,
-      "description": "Декодує відео для «Відеоцентру»."
+      "description": "Декодує відео та звук у «Відеоцентрі»."
     },
     {
       "id": "mgu-video-ytdlp",
-      "title": "Відео з YouTube",
-      "version": "1.1.1",
+      "title": "Завантажувач YouTube",
+      "version": "1.1.2",
       "path": "native/video-ytdlp",
       "requires": {
         "mgu-python": "1.0.2"
@@ -210,40 +210,40 @@
         "ID7"
       ],
       "uninstallable": true,
-      "description": "Отримує потоки YouTube для «Відеоцентру»."
+      "description": "Отримує відео з YouTube для відтворення у «Відеоцентрі»."
     },
     {
       "id": "mgu-video-net",
-      "title": "Мережа відеоцентру",
-      "version": "0.1.0",
+      "title": "Мережева служба",
+      "version": "0.1.1",
       "path": "native/video-net",
       "mguHmi": [
         "ID7"
       ],
       "uninstallable": true,
-      "description": "Забезпечує доступ «Відеоцентру» до мережі."
+      "description": "Підключає телефон для передавання відео у «Відеоцентр»."
     },
     {
       "id": "mgu-gamestation-audio",
-      "title": "Звук ігор і відео",
-      "version": "0.4.1",
+      "title": "Аудіослужба",
+      "version": "0.4.2",
       "path": "native/gamestation-audio",
       "mguHmi": [
         "ID7"
       ],
       "uninstallable": true,
-      "description": "Передає звук ігор та відео на динаміки автомобіля."
+      "description": "Передає звук відео та ігор на динаміки автомобіля."
     },
     {
       "id": "mgu-equalizer-dsp",
-      "title": "Звуковий процесор",
-      "version": "0.4.2",
+      "title": "Звуковий процесор DSP",
+      "version": "0.4.3",
       "path": "native/equalizer-dsp",
       "mguHmi": [
         "ID7"
       ],
       "uninstallable": true,
-      "description": "Обробляє звук для еквалайзера й мультимедійних застосунків."
+      "description": "Обробляє звук і застосовує налаштування еквалайзера."
     }
   ],
   "components": [

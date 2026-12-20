@@ -6,7 +6,7 @@ const Core = require('./core');
 const Snapshot = require('./snapshot');
 const { CarPlay } = require('./carplay');
 const Mix = require('./mix');
-const VERSION = '0.4.2';
+const VERSION = '0.4.3';
 function mkdir(dir) { if (!fs.existsSync(dir)) fs.mkdirSync(dir, 0o770); }
 class Service {
     constructor(opts) {
@@ -54,7 +54,7 @@ class Service {
         } catch (e) { this.snapshot.publicError = String(e.message || e); }
     }
     set(config, expected) {
-        if (!Number.isSafeInteger(expected) || expected !== this.revision) throw new Error('DSP settings changed; refresh first');
+        if (!Number.isSafeInteger(expected) || expected !== this.revision) throw new Error('Налаштування DSP змінилися. Оновіть дані.');
         const next = Core.validate(config), revision = this.revision + 1;
         const saved = { schema: 1, revision, config: next };
         const dir = path.dirname(this.stateFile); mkdir(dir);
@@ -86,7 +86,7 @@ class Service {
                 if (q.op === 'status') reply(this.status());
                 else if (q.op === 'set') reply(this.set(q.config, q.expectedRevision));
                 else if (q.op === 'carplay') {
-                    if (!this.carplay) throw new Error('CarPlay-EQ ist in diesem Dienst nicht verfügbar');
+                    if (!this.carplay) throw new Error('Ця служба не підтримує еквалайзер CarPlay');
                     // Switching restarts CarPlay and takes up to ~20 s.
                     socket.setTimeout(60000);
                     const job = q.action === 'enable' ? this.carplay.setEnabled(true)
@@ -94,7 +94,7 @@ class Service {
                         : q.action === 'activate' ? this.carplay.activateNow()
                         : q.action === 'status' ? Promise.resolve() : Promise.reject(new Error('Unknown CarPlay action'));
                     job.then(() => reply(this.status()), fail);
-                } else throw new Error('Unknown DSP operation');
+                } else throw new Error('Невідома операція DSP');
             } catch (e) { fail(e); }
         });
     }
@@ -113,17 +113,17 @@ class Service {
                 if (!stream) {
                     const nl = pending.indexOf(10);
                     if (nl < 0) { if (pending.length > 1024) socket.destroy(); return; }
-                    if (nl > 1024) throw new Error('Oversized PCM handshake');
+                    if (nl > 1024) throw new Error('Завеликий запит на підключення PCM');
                     const h = JSON.parse(pending.slice(0, nl).toString('utf8')); pending = pending.slice(nl + 1);
-                    if (this.streams.size >= 8) throw new Error('Too many PCM streams');
-                    if (h.protocol !== 1 || h.format !== 's16le' || typeof h.source !== 'string') throw new Error('Invalid PCM handshake');
+                    if (this.streams.size >= 8) throw new Error('Забагато звукових потоків PCM');
+                    if (h.protocol !== 1 || h.format !== 's16le' || typeof h.source !== 'string') throw new Error('Не вдалося узгодити параметри PCM');
                     stream = { processor: new Core.Processor(h.sampleRate, h.channels, this.config),
                         label: h.source.replace(/[^a-zA-Z0-9_. -]/g, '_').slice(0, 64), lastFrameAt: null, lastFilteredAt: null };
                     this.streams.add(stream); clearTimeout(helloTimer);
                     socket.write(JSON.stringify({ ok: true, protocol: 1 }) + '\n');
                 }
                 if (length === null && pending.length >= 4) { length = pending.readUInt32LE(0); pending = pending.slice(4); }
-                if (length !== null && (length < 1 || length > 16384 || length % (stream.processor.channels * 2))) throw new Error('Invalid PCM frame size');
+                if (length !== null && (length < 1 || length > 16384 || length % (stream.processor.channels * 2))) throw new Error('Хибний розмір кадру PCM');
                 if (length === null || pending.length < length) return;
                 const input = pending.slice(0, length); pending = pending.slice(length); length = null;
                 const filtered = stream.processor.filteredFrames;
@@ -167,7 +167,7 @@ if (require.main === module) {
         stateFile: process.env.MGU_DSP_STATE || '/var/opt/mgu-equalizer-dsp/data/settings.json',
         publicRuntime: process.env.MGU_DSP_PUBLIC || '/run/mgu-equalizer-pub',
         carplay: { libPath: process.env.MGU_DSP_CARPLAY_LIB || '/var/opt/mgu-equalizer-dsp/current/libmgu_cp_live.so' } });
-    s.start().then(() => console.log('MGU Equalizer DSP ' + VERSION + ': PCM clients, engine mix; CarPlay live EQ ' + (s.carplay.state.enabled ? 'on' : 'off')), (e) => { console.error(e.message); process.exit(1); });
+    s.start().then(() => console.log('MGU Equalizer DSP ' + VERSION + ' · Потоки PCM, звук двигуна, еквалайзер CarPlay ' + (s.carplay.state.enabled ? 'увімкнено' : 'вимкнено')), (e) => { console.error(e.message); process.exit(1); });
     for (const name of ['SIGINT', 'SIGTERM']) process.on(name, () => s.stop().then(() => process.exit(0)));
 }
 module.exports = { Service };

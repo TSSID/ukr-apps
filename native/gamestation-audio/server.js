@@ -40,7 +40,7 @@ function serve(options) {
             try { request = JSON.parse(header.slice(0, end)); } catch (_) { request = null; }
             const rest = Buffer.from(header.slice(end + 1), 'latin1');
             if (!request || (request.cmd !== 'play' && request.cmd !== 'probe') || devices.indexOf(request.device) < 0) {
-                send({stderr: 'Refused: unknown command or endpoint'}); send({exit: 2}); client.end(); return;
+                send({stderr: 'Відхилено невідому команду або звуковий пристрій'}); send({exit: 2}); client.end(); return;
             }
             if (request.cmd === 'play') {
                 if (current && current !== client) current.destroy();
@@ -59,7 +59,7 @@ function serve(options) {
     try { fs.unlinkSync(socketPath); } catch (_) { /* none */ }
     server.listen(socketPath, () => {
         try { fs.chmodSync(socketPath, 0o660); } catch (e) { log.error('[mgu-gamestation-audio] chmod: ' + e.message); }
-        log.log('[mgu-gamestation-audio] listening on ' + socketPath);
+        log.log('[mgu-gamestation-audio] очікування підключення через ' + socketPath);
     });
     return server;
 }

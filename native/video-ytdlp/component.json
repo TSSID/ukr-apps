@@ -1,10 +1,10 @@
 {
   "id": "mgu-video-ytdlp",
   "kind": "tool",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "license": "Unlicense AND MIT AND MPL-2.0",
-  "title": "Video Hub YouTube (yt-dlp 2026.12.06)",
-  "description": "yt-dlp for Video Hub's YouTube links: the official yt-dlp release in the MGU Store's Python 3.12; YouTube's JavaScript challenges in Node.js 22 when installed, else the bundled QuickJS-ng. No services, no units.",
+  "title": "Завантажувач YouTube",
+  "description": "Отримує відео з YouTube для відтворення у «Відеоцентрі».",
   "requires": {
     "mgu-python": "1.0.2"
   },

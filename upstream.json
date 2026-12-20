@@ -85,7 +85,7 @@
     "revision": "68bf413dddbd61ec3c843dd0d2b3b701cb721952",
     "path": "apps/iteriodev_seats",
     "original": "1.6.6",
-    "ukrApps": "1.6.10",
+    "ukrApps": "1.6.11",
     "systems": [
       "ID7",
       "ID8"
@@ -444,7 +444,7 @@
     "revision": "ef9b08bc6ae10e21637d71a428e6e3ea74088bfa",
     "path": "apps/mgu_video_hub",
     "original": "0.4.9",
-    "ukrApps": "0.4.13",
+    "ukrApps": "0.4.14",
     "systems": [
       "ID7"
     ]

@@ -17,7 +17,7 @@ if [ -x "$NODE" ]; then
 elif [ -x "$QJS" ]; then
     set -- --js-runtimes "quickjs:$QJS" "$@"
 else
-    echo "WARNING: no JavaScript runtime (Node.js 22 or qjs): most YouTube videos will not play" >&2
+    echo "Увага! Немає Node.js 22 або qjs. Більшість відео YouTube не відтворюватимуться." >&2
 fi
 # The MGU has no public CA certificates (only BMW's own in /etc/ssl/certs) and mgu-python brings none, so every
 # HTTPS check failed (CERTIFICATE_VERIFY_FAILED). The Mozilla bundle from certifi comes with this tool.

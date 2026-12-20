@@ -19,7 +19,7 @@ function probeVideoHub(port) {
             res.on('end', () => finish(valid));
             res.on('error', () => finish(false));
         });
-        req.setTimeout(1200, () => req.destroy(new Error('probe timeout')));
+        req.setTimeout(1200, () => req.destroy(new Error('Час перевірки минув')));
         req.on('error', () => finish(false));
     });
 }
@@ -60,7 +60,7 @@ function makeNetwork(options) {
             } catch (e) {
                 ready = false;
                 error = e.message || String(e);
-                console.warn('[mgu-video-net] firewall: ' + error);
+                console.warn('[mgu-video-net] помилка мережевого фільтра: ' + error);
             }
         })();
         working = working.then(() => { working = null; }, e => {
@@ -71,7 +71,7 @@ function makeNetwork(options) {
     }
 
     async function start() {
-        if (server) throw new Error('Network helper already started');
+        if (server) throw new Error('Мережеву службу вже запущено');
         stopping = false;
         // Remove a stale rule left by an unclean previous daemon exit.
         try { await firewall.close(); }

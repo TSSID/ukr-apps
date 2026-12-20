@@ -28,7 +28,16 @@ function ascii(value) {
     try { s = s.normalize('NFC').replace(/[À-ÿ]/g, c => c.normalize('NFD').replace(/[̀-ͯ]/g, '')); } catch (_) {}
     return s.replace(/[^\x20-\x7e\u00b0\u00b1\u00b7\u00d7\u20acА-Яа-яІіЇїЄєҐґ’«»]/g, '?').replace(/\s+/g, ' ').trim();
 }
-function localText(value) { return require('./kit/i18n').t(ascii(value)); }
+function localText(value) {
+    const s = String(value || '');
+    if (/Invalid data found when processing input/i.test(s)) return 'FFmpeg не розпізнав формат відео.';
+    if (/Decoder .*not found|Unknown decoder/i.test(s)) return 'FFmpeg не підтримує цей кодек.';
+    if (/^ffmpeg exited /i.test(s)) return 'FFmpeg завершив роботу з кодом ' + s.slice(14);
+    if (/^Car audio: .*trying again/.test(s)) return 'Повторне підключення до динаміків автомобіля…';
+    if (/^Network tool not responding/.test(s)) return 'Мережева служба не відповідає.';
+    if (/^yt-dlp is missing/.test(s)) return 'Установіть завантажувач YouTube.';
+    return require('./kit/i18n').t(ascii(value));
+}
 function clock(seconds) {
     const s = Math.max(0, Math.floor(Number(seconds) || 0)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
     const two = n => String(n).padStart(2, '0');
