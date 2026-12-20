@@ -2,7 +2,7 @@
   "id": "mgu_video_hub",
   "title": "Відеоцентр",
   "description": "Відтворює відео й дає змогу вибрати екран та джерело звуку.",
-  "version": "0.4.12",
+  "version": "0.4.13",
   "mguInternet": true,
   "vendor": "G21 Offline Lab",
   "loggingId": "OVH1",

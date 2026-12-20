@@ -21,13 +21,14 @@ const LIST_COLS = 2, LIST_ROWS = 4, PAGE_SIZE = LIST_COLS * LIST_ROWS;
 const VIDEO = {x:EDGE, y:TOP, w:784, h:441};
 
 const FOLD = {'ä':'ae', 'ö':'oe', 'ü':'ue', 'Ä':'Ae', 'Ö':'Oe', 'Ü':'Ue', 'ß':'ss',
-    '‘':"'", '’':"'", '‚':"'", '‛':"'", '“':'"', '”':'"', '„':'"', '‟':'"', '–':'-', '—':'-', '…':'...'};
-/** The baked fonts hold ASCII: fold umlauts and accents instead of printing '?'. */
+    '‘':"'", '‚':"'", '‛':"'", '“':'"', '”':'"', '„':'"', '‟':'"', '–':'-', '—':'-', '…':'...'};
+/** Preserve Ukrainian letters in titles, including decomposed ї and й. */
 function ascii(value) {
     let s = String(value === undefined || value === null ? '' : value).replace(/[ÄÖÜäöüß–-„…]/g, c => FOLD[c] || c);
-    try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (_) {}
-    return s.replace(/[^\x20-\x7e\u00b0\u00b1\u00b7\u00d7\u20ac]/g, '?').replace(/\s+/g, ' ').trim();
+    try { s = s.normalize('NFC').replace(/[À-ÿ]/g, c => c.normalize('NFD').replace(/[̀-ͯ]/g, '')); } catch (_) {}
+    return s.replace(/[^\x20-\x7e\u00b0\u00b1\u00b7\u00d7\u20acА-Яа-яІіЇїЄєҐґ’«»]/g, '?').replace(/\s+/g, ' ').trim();
 }
+function localText(value) { return require('./kit/i18n').t(ascii(value)); }
 function clock(seconds) {
     const s = Math.max(0, Math.floor(Number(seconds) || 0)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
     const two = n => String(n).padStart(2, '0');
@@ -59,7 +60,7 @@ function makeUi(G, colors) {
     }
     function fit(cv, value, size, width, opts) {
         const o = Object.assign({}, opts || {}, LIT);
-        let s = require('./kit/i18n').t(ascii(value));
+        let s = localText(value);
         if (cv.textWidth(s, size, o) <= width) return s;
         while (s.length > 1 && cv.textWidth(s + '...', size, o) > width) s = s.slice(0, -1);
         return s.trim() + '...';
@@ -67,11 +68,11 @@ function makeUi(G, colors) {
     /** Text cut to width; returns nothing. opts as cv.text. */
     function label(cv, value, x, y, size, color, width, opts) {
         const o = Object.assign({}, opts || {}, LIT);
-        cv.text(width ? fit(cv, value, size, width, opts) : ascii(value), x, y, size, color, o);
+        cv.text(width ? fit(cv, value, size, width, opts) : localText(value), x, y, size, color, o);
     }
     /** Up to `lines` lines of wrapped text; returns the y after the last one. */
     function paragraph(cv, value, x, y, size, color, width, lines, opts) {
-        const words = ascii(value).split(' '), o = Object.assign({}, opts || {}, LIT), out = [];
+        const words = localText(value).split(' '), o = Object.assign({}, opts || {}, LIT), out = [];
         let line = '';
         words.forEach(word => {
             const next = line ? line + ' ' + word : word;
@@ -92,7 +93,7 @@ function makeUi(G, colors) {
     }
     /** A small rounded label: text in colour c on a faint fill of c. Returns its width. */
     function chip(cv, text, x, y, c, opts) {
-        const o = opts || {}, size = o.size || 15, h = o.h || 28, txt = ascii(text).toUpperCase();
+        const o = opts || {}, size = o.size || 15, h = o.h || 28, txt = localText(text).toUpperCase();
         const dot = o.dot ? 16 : 0, w = Math.ceil(cv.textWidth(txt, size, Object.assign({}, BOLD, LIT))) + 24 + dot;
         const x0 = o.right ? x - w : x;
         cv.roundRect(x0, y, w, h, h / 2, withAlpha(c, o.solid ? 0.95 : 0.16));
@@ -256,7 +257,7 @@ function makeUi(G, colors) {
             cv.arc(cx, cy, 36, 42, 0, 100, t.sel || t.accent);
         } else if (p.error) cv.text('!', cx, cy + 14, 40, t.warn, {align:'center', font:'bold'});
         else playGlyph(cv, cx + 4, cy, 16, withAlpha(t.text, 0.7));
-        cv.text(ascii(p.status).toUpperCase(), cx, cy + 86, 24, c, {align:'center', font:'bold', spacing:1.5});
+        cv.text(localText(p.status).toUpperCase(), cx, cy + 86, 24, c, {align:'center', font:'bold', spacing:1.5});
         if (p.busy) cv.text('This can take a few seconds.', cx, cy + 120, 19, t.dim, {align:'center'});
     }
     function drawPlayer(cv, t, m, a) {

@@ -186,6 +186,64 @@
         "cluster-render": "0.9.2"
       },
       "uninstallable": true
+    },
+    {
+      "id": "mgu-video-ffmpeg",
+      "title": "Відеодекодер FFmpeg",
+      "version": "1.0.0",
+      "path": "native/video-ffmpeg",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "description": "Декодує відео для «Відеоцентру»."
+    },
+    {
+      "id": "mgu-video-ytdlp",
+      "title": "Відео з YouTube",
+      "version": "1.1.1",
+      "path": "native/video-ytdlp",
+      "requires": {
+        "mgu-python": "1.0.2"
+      },
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "description": "Отримує потоки YouTube для «Відеоцентру»."
+    },
+    {
+      "id": "mgu-video-net",
+      "title": "Мережа відеоцентру",
+      "version": "0.1.0",
+      "path": "native/video-net",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "description": "Забезпечує доступ «Відеоцентру» до мережі."
+    },
+    {
+      "id": "mgu-gamestation-audio",
+      "title": "Звук ігор і відео",
+      "version": "0.4.1",
+      "path": "native/gamestation-audio",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "description": "Передає звук ігор та відео на динаміки автомобіля."
+    },
+    {
+      "id": "mgu-equalizer-dsp",
+      "title": "Звуковий процесор",
+      "version": "0.4.2",
+      "path": "native/equalizer-dsp",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "description": "Обробляє звук для еквалайзера й мультимедійних застосунків."
     }
   ],
   "components": [
