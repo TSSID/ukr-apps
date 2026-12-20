@@ -35,7 +35,11 @@ function localText(value) {
     if (/^ffmpeg exited /i.test(s)) return 'FFmpeg завершив роботу з кодом ' + s.slice(14);
     if (/^Car audio: .*trying again/.test(s)) return 'Повторне підключення до динаміків автомобіля…';
     if (/^Network tool not responding/.test(s)) return 'Мережева служба не відповідає.';
-    if (/^yt-dlp is missing/.test(s)) return 'Установіть завантажувач YouTube.';
+    if (/^YouTube video [\w-]{11}$/.test(s)) return 'Відео YouTube ' + s.slice(-11);
+    if (s === 'YouTube unavailable') return 'YouTube недоступний';
+    if (s === 'Resolving YouTube stream...') return 'Пошук потоку YouTube';
+    if (s === 'ffmpeg is not installed') return 'Установіть відеодекодер FFmpeg.';
+    if (/^yt-dlp is (missing|not installed)/.test(s)) return 'Установіть завантажувач YouTube.';
     return require('./kit/i18n').t(ascii(value));
 }
 function clock(seconds) {
@@ -279,7 +283,7 @@ function makeUi(G, colors) {
         chip(cv, kind, ix, TOP + 22, p.kind === 'youtube' ? '#ff4d5a' : t.accent2 || t.accent);
         const live = p.playing && !p.paused && !p.busy;
         chip(cv, p.status || 'Idle', ix + iw, TOP + 22, p.error ? t.warn : live ? t.ok || t.accent : t.dim, {right:true, dot:true});
-        paragraph(cv, p.title || 'No video selected', ix, TOP + 88, 30, t.text, iw, 2, {font:'bold'});
+        paragraph(cv, p.title || 'Відео не вибрано', ix, TOP + 88, 30, t.text, iw, 2, {font:'bold'});
         // where the picture is shown: CID, and cluster / HUD when mirrored
         if (p.screens && p.screens.length) {
             let sx = ix;
@@ -304,10 +308,10 @@ function makeUi(G, colors) {
             if (p.playing && !p.paused && !p.showPicture) pauseGlyph(cv2, cx, cy2, 16, c); else playGlyph(cv2, cx + 4, cy2, 17, c);
         }, a.toggle, 'PLAY_PAUSE', {primary:true, off:p.busy || !m.allowed && !p.soundOnly});
         roundButton(cv, t, mid + 132, cy, 38, seekText('+15'), () => a.seek(15), 'SEEK_FORWARD', {off:idle || p.busy || p.nearEnd});
-        if (p.ended && !p.playing) cv.text('PLAY AGAIN', mid, cy + 72, 14, t.dim, {align:'center', font:'bold', spacing:2});
+        if (p.ended && !p.playing) cv.text('ЩЕ РАЗ', mid, cy + 72, 14, t.dim, {align:'center', font:'bold', spacing:2});
         cv.fillRect(ix, TOP + v.h - 72, iw, 1, withAlpha('#ffffff', 0.07));
         button(cv, t, ix, TOP + v.h - 58, 150, 42, 'Stop', a.stop, 'STOP', {color:t.crit});
-        button(cv, t, ix + iw - 220, TOP + v.h - 58, 220, 42, 'Back to list', a.back, 'TO_LIST');
+        button(cv, t, ix + iw - 220, TOP + v.h - 58, 220, 42, 'До списку', a.back, 'TO_LIST');
     }
 
     /* ---------------- Connection / Logs ---------------- */
@@ -369,8 +373,8 @@ function makeUi(G, colors) {
         cv.clear(t.bg);
         // a faint light from the top, so the page is not one flat black
         cv.gradientRect(0, 0, W, 200, [[0, withAlpha(t.sel || t.accent, 0.06)], [1, withAlpha(t.sel || t.accent, 0)]]);
-        const badge = m.lock === 'parked' ? {text:'PARKED', color:t.ok || t.accent} :
-            {text:m.lock === 'moving' ? 'MOVING' : 'NO SPEED SIGNAL', color:m.allowed ? t.accent : t.crit};
+        const badge = m.lock === 'parked' ? {text:'НА СТОЯНЦІ', color:t.ok || t.accent} :
+            {text:m.lock === 'moving' ? 'У РУСІ' : 'НЕМАЄ ДАНИХ ПРО ШВИДКІСТЬ', color:m.allowed ? t.accent : t.crit};
         G.frame(cv, t, TABS, Math.min(m.page, PAGE.CONNECTION), [badge]);
         if (m.page === PAGE.PLAYER) drawPlayer(cv, t, m, a);
         else if (m.page === PAGE.CONNECTION) drawConnection(cv, t, m, a);

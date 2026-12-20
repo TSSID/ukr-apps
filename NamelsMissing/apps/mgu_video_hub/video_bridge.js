@@ -74,10 +74,10 @@ function parseResolver(stdout) {
 function youtubeError(message) {
     const m = String(message || '');
     if (/CERTIFICATE_VERIFY_FAILED|certificate verify failed/i.test(m))
-        return 'No CA certificates for HTTPS: update "Video Hub YouTube (yt-dlp)" in the MGU Store (1.1.1+)';
-    if (/Sign in to confirm|not a bot/i.test(m)) return 'YouTube asks to sign in for this video (bot check)';
-    if (/Video unavailable|Private video|removed/i.test(m)) return 'This YouTube video is not available';
-    if (/timed out|Unable to download|Connection|proxy|Tunnel/i.test(m)) return 'YouTube not reachable: check Internet on Connection';
+        return 'Помилка сертифіката HTTPS. Оновіть «Завантажувач YouTube».';
+    if (/Sign in to confirm|not a bot/i.test(m)) return 'YouTube вимагає входу в обліковий запис';
+    if (/Video unavailable|Private video|removed/i.test(m)) return 'Це відео YouTube недоступне';
+    if (/timed out|Unable to download|Connection|proxy|Tunnel/i.test(m)) return 'YouTube недоступний. Перевірте інтернет.';
     return m.replace(/^ERROR:\s*(\[youtube\]\s*[\w-]+:\s*)?/, '').slice(0, 180);
 }
 function resolveYoutube(id, resolver, callback, proxyUrl) {

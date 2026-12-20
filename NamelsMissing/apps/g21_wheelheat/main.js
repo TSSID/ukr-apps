@@ -1166,24 +1166,24 @@ mgu.run({
             const t = ctx.theme(), cv = ctx.canvas(1600, 520).clear(t.bg);
             const now = Date.now(), c = config(), r = tempReading(now);
             const fresh = r.value !== null && now - r.at <= 120000;
-            const temp = fresh ? r.value.toFixed(1) + ' °C' : 'unavailable';
+            const temp = fresh ? r.value.toFixed(1).replace('.', ',') + ' °C' : 'немає даних';
             const startReady = c.autoEnabled && permitted() && cycle.canStart() &&
                 now < cycle.onAt + START_WINDOW_MS &&
                 ctl.online && ctl.motionKnown && fresh;
-            const status = !c.autoEnabled ? 'AUTOMATION OFF'
-                    : Array.from(auto.active.values()).some(s => s.pending) ? 'WAITING FOR ECU / START RETRY'
-                    : auto.active.size ? 'AUTOMATIC CYCLE SCHEDULED'
-                    : cycle.mode !== 'on' ? 'WAITING FOR VERIFIED IGNITION ON'
-                    : !cycle.mayContinue() ? 'CANCELLED FOR THIS DRIVE'
-                    : auto.fired ? 'CYCLE FINISHED FOR THIS DRIVE'
-                    : !cycle.canStart() ? 'NOT ELIGIBLE THIS DRIVE'
-                    : !fresh ? 'WAITING FOR OUTDOOR TEMPERATURE'
-                        : !ctl.online ? 'BDC CONNECTION UNAVAILABLE'
-                            : !ctl.motionKnown ? 'WAITING FOR VEHICLE SPEED SIGNAL'
-                                : 'READY / WAITING FOR COLD';
+            const status = !c.autoEnabled ? 'Автообігрів вимкнено'
+                    : Array.from(auto.active.values()).some(s => s.pending) ? 'Очікуємо відповідь блока'
+                    : auto.active.size ? 'Обігрів заплановано'
+                    : cycle.mode !== 'on' ? 'Чекаємо підтвердження запалювання'
+                    : !cycle.mayContinue() ? 'Скасовано на цю поїздку'
+                    : auto.fired ? 'Цикл завершено'
+                    : !cycle.canStart() ? 'Недоступно в цій поїздці'
+                    : !fresh ? 'Чекаємо дані про температуру'
+                        : !ctl.online ? 'Немає зв’язку з BDC'
+                            : !ctl.motionKnown ? 'Чекаємо дані про швидкість'
+                                : 'Готово · чекаємо похолодання';
             G.frame(cv, t, TABS, tab,
-                [{ text: auto.active.size ? 'AUTO SCHEDULED' :
-                    startReady ? 'AUTO READY' : 'AUTO NOT READY', color: t.dim }]);
+                [{ text: auto.active.size ? 'ЗАПЛАНОВАНО' :
+                    startReady ? 'АВТО ГОТОВЕ' : 'АВТО НЕ ГОТОВЕ', color: t.dim }]);
             // configured -> skipped (route) -> pending -> ECU ACK. An ACK is not
             // proof of physical heating.
             const blocked = key => !viaSeatModule(c, key) && !E.allows(ecuProfile, key);
@@ -1191,77 +1191,98 @@ mgu.run({
             const skipLabel = key => {
                 const module = E.SEAT_MODULES[key];
                 const why = module && c[module.enableSetting] ? E.seatModuleBlocker(ecuProfile, c, key) : null;
-                return why ? module.id + ': ' + why : E.routeLabel(ecuProfile, key);
+                if (why) {
+                    if (/not detected/.test(why)) return module.id + ' не виявлено';
+                    if (/2-circuit/.test(why)) return module.id + ' · потрібні 2 контури';
+                    if (/not supported/.test(why)) return module.id + ' не підтримується';
+                    if (/level/.test(why)) return 'потрібен рівень 1–3';
+                    return module.id + ' · перевірте діагностику';
+                }
+                const route = ecuProfile && ecuProfile.routes[key];
+                if (!route) return 'блок не виявлено';
+                if (route.route === 'seat-module') return route.module + ' · лише читання';
+                if (route.route === 'conflict') return 'конфлікт блоків';
+                return route.route === 'unavailable' ? 'недоступно' : 'блок не підтверджено';
             };
             const planText = (key, on, value) => {
-                if (!on) return 'Off';
+                if (!on) return 'Вимкнено';
                 if (!blocked(key)) return value;
                 return key !== 'wheel' && seatRoutePending(c, key) ?
-                    'Waiting for control unit' : 'Skipped: ' + skipLabel(key);
+                    'Очікування блока' : skipLabel(key);
             };
             const confirmText = (device, key, on) => {
-                if (!on) return 'Off';
-                if (cycle.channels[device] === 'manual') return 'manual control';
+                if (!on) return 'Вимкнено';
+                if (cycle.channels[device] === 'manual') return 'ручне керування';
                 const a = auto.active.get(device);
                 if (a && a.pending && key !== 'wheel' && seatRoutePending(c, key))
-                    return 'waiting for control unit';
-                if (blocked(key)) return 'skipped (' + skipLabel(key) + ')';
+                    return 'очікування блока';
+                if (blocked(key)) return 'пропущено · ' + skipLabel(key);
                 if (key === 'wheel' && acknowledged.has(device)) {
                     const entry = ctl.readbacks[B.DID_HEAT];
                     const fresh = wheelCheck && entry && entry.at > wheelCheck.sentAt && now - entry.at <= 30000;
                     const decoded = fresh ? decodeWheelEntry(entry) : null;
-                    return B.readbackLabel(decoded, false) || 'BDC ACK (status unconfirmed)';
+                    return B.readbackLabel(decoded, false) || 'BDC · стан не підтверджено';
                 }
                 if (acknowledged.has(device))
-                    return (seatModuleActivations.has(device) ? E.SEAT_MODULES[key].id : 'BDC') + ' ACK (heat not verified)';
-                if (a && a.pending) return 'start pending';
-                return 'configured';
+                    return (seatModuleActivations.has(device) ? E.SEAT_MODULES[key].id : 'BDC') + ' · нагрів не підтверджено';
+                if (a && a.pending) return 'очікування запуску';
+                return 'налаштовано';
             };
             if (tab === 0) {
+                function row(cv, value, x, y, size, color, opts) {
+                    const width = x === 693 ? 372 : x === 820 ? 724 : 665;
+                    let line = String(value);
+                    while (size > 18 && cv.textWidth(line, size, opts) > width) size--;
+                    if (cv.textWidth(line, size, opts) > width) {
+                        while (line && cv.textWidth(line + '…', size, opts) > width) line = line.slice(0, -1);
+                        line += '…';
+                    }
+                    cv.text(line, x, y, size, color, opts || {});
+                }
                 G.panel(cv, t, 24, 62, 743, 445, 'Automatic heating');
-                text(cv, status, 54, 148, 32, auto.active.size ? t.warn : t.accent, { font: 'bold' });
-                text(cv, 'Outdoor ' + temp + '    Start at or below ' + c.belowTemp + ' °C',
+                row(cv, status, 54, 148, 32, auto.active.size ? t.warn : t.accent, { font: 'bold' });
+                row(cv, 'Надворі ' + temp + '    Поріг ' + c.belowTemp + ' °C',
                     54, 205, 27, t.text);
                 cv.fillRect(54, 226, 667, 2, '#2e4052');
-                text(cv, 'Steering wheel', 54, 273, 27, t.text);
-                text(cv, planText('wheel', c.wheelAuto, c.wheelMins + ' min'), 693, 273, 26,
+                row(cv, 'Steering wheel', 54, 273, 27, t.text);
+                row(cv, planText('wheel', c.wheelAuto, c.wheelMins + ' хв'), 693, 273, 26,
                     blocked('wheel') && c.wheelAuto ? t.warn : c.wheelAuto ? t.accent : t.dim, { align: 'right' });
-                text(cv, 'Driver seat', 54, 319, 27, t.text);
-                text(cv, planText('driver', c.seatDriver, 'Level ' + c.seatLevel + ' / ' + c.seatMins + ' min'),
+                row(cv, 'Driver seat', 54, 319, 27, t.text);
+                row(cv, planText('driver', c.seatDriver, 'Рівень ' + c.seatLevel + ' / ' + c.seatMins + ' хв'),
                     693, 319, 25, blocked('driver') && c.seatDriver ? t.warn : c.seatDriver ? t.accent : t.dim, { align: 'right' });
-                text(cv, 'Passenger seat', 54, 365, 27, t.text);
-                text(cv, planText('passenger', c.seatPassenger, 'Level ' + c.seatLevel + ' / ' + c.seatMins + ' min'),
+                row(cv, 'Passenger seat', 54, 365, 27, t.text);
+                row(cv, planText('passenger', c.seatPassenger, 'Рівень ' + c.seatLevel + ' / ' + c.seatMins + ' хв'),
                     693, 365, 25, blocked('passenger') && c.seatPassenger ? t.warn : c.seatPassenger ? t.accent : t.dim, { align: 'right' });
                 const windowText = (id, on, mins) => {
                     if (!c.autoEnabled || !on) return 'off';
                     const ch = windows.channels[id];
-                    return ch.state === 'idle' ? mins + ' min' : ch.note;
+                    return ch.state === 'idle' ? mins + ' хв' : ch.note;
                 };
-                text(cv, 'Rear window', 54, 409, 25, t.text);
-                text(cv, windowText('rear', c.rearWindowAuto, c.rearWindowMins), 693, 409, 24,
+                row(cv, 'Rear window', 54, 409, 25, t.text);
+                row(cv, windowText('rear', c.rearWindowAuto, c.rearWindowMins), 693, 409, 24,
                     c.autoEnabled && c.rearWindowAuto ? t.accent : t.dim, { align: 'right' });
-                text(cv, 'Windscreen', 54, 449, 25, t.text);
-                text(cv, windowText('front', c.frontWindowAuto, c.frontWindowMins), 693, 449, 24,
+                row(cv, 'Windscreen', 54, 449, 25, t.text);
+                row(cv, windowText('front', c.frontWindowAuto, c.frontWindowMins), 693, 449, 24,
                     c.autoEnabled && c.frontWindowAuto ? t.accent : t.dim, { align: 'right' });
                 if (cycle.testBypass)
-                    text(cv, 'One-shot test armed: next ignition ON skips parking time', 54, 492, 18, t.warn);
+                    row(cv, 'Тест · наступне ввімкнення запалювання без очікування', 54, 492, 18, t.warn);
                 G.panel(cv, t, 788, 62, 788, 445, 'Heating overview');
-                text(cv, 'BDC  ' + (ctl.online ? 'CONNECTED' : 'UNAVAILABLE'), 820, 149, 29,
+                row(cv, 'BDC  ' + (ctl.online ? 'CONNECTED' : 'UNAVAILABLE'), 820, 149, 29,
                     ctl.online ? t.accent : t.warn, { font: 'bold' });
-                text(cv, ('Steering wheel: ' + confirmText('Steering wheel', 'wheel', c.wheelAuto)).slice(0, 52),
+                row(cv, ('Кермо · ' + confirmText('Steering wheel', 'wheel', c.wheelAuto)),
                     820, 219, 24, t.text);
-                text(cv, ('Driver seat: ' + confirmText('Driver seat', 'driver', c.seatDriver)).slice(0, 52),
+                row(cv, ('Водій · ' + confirmText('Driver seat', 'driver', c.seatDriver)),
                     820, 276, 24, t.text);
-                text(cv, ('Passenger seat: ' + confirmText('Passenger seat', 'passenger', c.seatPassenger)).slice(0, 52),
+                row(cv, ('Пасажир · ' + confirmText('Passenger seat', 'passenger', c.seatPassenger)),
                     820, 333, 24, t.text);
                 cv.fillRect(820, 356, 710, 1, '#2e4052');
-                text(cv, 'Remaining scheduled time (STOP button cancels)', 820, 406, 22, t.dim);
-                text(cv, 'Wheel ' + auto.remaining('Steering wheel', now) + 's   Seats ' +
+                row(cv, 'Remaining scheduled time (STOP button cancels)', 820, 406, 22, t.dim);
+                row(cv, 'Кермо ' + auto.remaining('Steering wheel', now) + ' с   Сидіння ' +
                     Math.max(auto.remaining('Driver seat', now),
-                        auto.remaining('Passenger seat', now)) + 's   Rear ' + windows.remaining('rear', now) +
-                    's   Front ' + windows.remaining('front', now) + 's', 820, 453, 26, t.accent);
+                        auto.remaining('Passenger seat', now)) + ' с   Ззаду ' + windows.remaining('rear', now) +
+                    ' с   Спереду ' + windows.remaining('front', now) + ' с', 820, 453, 22, t.accent);
                 if (ctx.settings.saveError)
-                    text(cv, 'Settings could not be saved; see log', 820, 482, 20, t.warn);
+                    row(cv, 'Settings could not be saved; see log', 820, 482, 20, t.warn);
             } else if (tab === 1 && showConditions) {
                 G.panel(cv, t, 24, 62, 1552, 445, 'AutoHeat start conditions');
                 text(cv, 'BACK TO READBACK', 945, 140, 21, t.accent);

@@ -2,7 +2,7 @@
   "id": "mgu_video_hub",
   "title": "Відеоцентр",
   "description": "Відтворює відео. Для роботи встановіть 5 утиліт: звуковий процесор DSP, відеодекодер FFmpeg, мережеву службу, завантажувач YouTube та аудіослужбу.",
-  "version": "0.4.14",
+  "version": "0.4.15",
   "mguInternet": true,
   "vendor": "G21 Offline Lab",
   "loggingId": "OVH1",

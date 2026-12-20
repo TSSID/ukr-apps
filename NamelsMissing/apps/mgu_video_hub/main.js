@@ -163,7 +163,7 @@ mgu.run({
             if (which === PAGE.LIBRARY) return files.map(f => ({id:f.id, type:'local', path:f.path, source:f.source,
                 title:f.name.replace(/\.[A-Za-z0-9]{2,4}$/, ''), detail:(f.source === 'USB' ? 'USB drive' : 'Uploaded') + '  ·  ' + megabytes(f.size)}));
             if (which === PAGE.YOUTUBE) return links.list().map(l => ({id:l.id, type:'youtube', source:'YouTube',
-                title:l.title || 'YouTube video ' + l.id,
+                title:l.title || 'Відео YouTube ' + l.id,
                 detail:l.title ? (l.duration ? clock(l.duration) + '  ·  ' : '') + 'Online stream' : 'Title appears after the first playback'}));
             return [];
         }
